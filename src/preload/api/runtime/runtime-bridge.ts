@@ -158,6 +158,10 @@ export const runtimeApi = {
       callback(data)
     return subscribeToIpc('runtime:orchestrationSessionWorkersChanged', listener)
   },
+  onSessionParentsChanged: (callback: () => void): (() => void) => {
+    const listener = (): void => callback()
+    return subscribeToIpc('runtime:sessionParentsChanged', listener)
+  },
   onPeerMailReturned: (callback: () => void): (() => void) => {
     const listener = (): void => callback()
     return subscribeToIpc('runtime:peerMailReturned', listener)

@@ -6,6 +6,7 @@ import {
   parseCliAgent,
   readCliAgentLaunch
 } from './agent-launch-request'
+import { readCliParentSession } from './agent-launch-parent'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -19,7 +20,14 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
     const launch = readCliAgentLaunch(flags, parseCliAgent(getRequiredStringFlag(flags, 'agent')), {
       createsWorktree: false
     })
-    if (client.isRemote && !flags.has('worktree')) {
+    const parent = await readCliParentSession(flags, client)
+    if (parent && !parent.worktreeId && !flags.has('worktree')) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'The parent session is not open, so Orca cannot tell its folder. Pass --worktree <selector>.'
+      )
+    }
+    if (client.isRemote && !parent && !flags.has('worktree')) {
       throw new RuntimeClientError(
         'invalid_argument',
         'Remote agent launch requires --worktree because the client cwd cannot identify a server worktree. Run `orca worktree ps --environment <host> --json` and pass --worktree id:<worktreeId>.'
@@ -27,9 +35,12 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
     }
     const selector = flags.get('worktree')
     const current = selector === undefined || selector === 'active' || selector === 'current'
-    const worktree = current
-      ? await resolveCurrentWorktreeSelector(cwd, client, { agent: launch.agent })
-      : await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
+    const worktree =
+      selector === undefined && parent?.worktreeId
+        ? `id:${parent.worktreeId}`
+        : current
+          ? await resolveCurrentWorktreeSelector(cwd, client, { agent: launch.agent })
+          : await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
     const capabilities = await getAgentLaunchCapabilities(client)
     if (!capabilities) {
       if (launch.operationId) {
@@ -45,7 +56,7 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
     }
     const result = await callAgentLaunch(
       client,
-      launch,
+      parent ? { ...launch, parentSessionId: parent.sessionId } : launch,
       {
         target: { kind: 'existing', worktree },
         presentation: flags.get('focus') === true ? 'focused' : 'background'

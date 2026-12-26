@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { AgentStatusOrchestrationContext } from '../../agent-status/contracts/agent-status-types'
+import type { SessionParentsReply } from '../../session-hierarchy/session-parents'
 
 // Bounded like a worktree.ps page of agent rows; pane keys are `${tabId}:${leafUuid}`.
 const AgentActivityPaneKeys = lazyZodSchema(() =>
@@ -28,11 +29,13 @@ export const AGENT_ACTIVITY_ORCHESTRATION_METHOD = 'agentActivity.orchestration'
 
 export const AgentActivityOrchestrationParams = lazyZodSchema(() =>
   z.object({
-    sinceRevision: z.number().int().nonnegative().optional()
+    sinceRevision: z.number().int().nonnegative().optional(),
+    /** The nested-session revision the client holds; older hosts strip it. */
+    sessionParentsSince: z.string().max(200).optional()
   })
 )
 
-export type AgentActivityOrchestrationResult =
+export type AgentActivityOrchestrationResult = (
   | {
       contexts: Record<string, AgentStatusOrchestrationContext>
       revision?: number
@@ -42,6 +45,10 @@ export type AgentActivityOrchestrationResult =
       revision: number
       unchanged: true
     }
+) & {
+  /** Sessions the user nested under another one on this host, by its pane keys. */
+  sessionParents?: SessionParentsReply
+}
 
 /** Bounds one reply; a host past it sends its first contexts, and a reader ignores the rest. */
 export const AGENT_ACTIVITY_ORCHESTRATION_MAX_CONTEXTS = 2_000

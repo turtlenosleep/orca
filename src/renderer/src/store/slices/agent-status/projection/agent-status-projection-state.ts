@@ -14,6 +14,7 @@ import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboar
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { markCensusBorrowedValues } from '@/diagnostics/memory/census-borrowed-values'
+import type { SessionParentsByPaneKey } from '../../../../../../shared/session-hierarchy/session-parents'
 import { KeyedDeadlines } from '../../../../../../shared/collections/keyed-deadlines'
 import type { TabAgentPane } from '@/lib/agent-session/tab-identity/tab-agent-status-index'
 import { structuralValuesEqualIgnoringUndefined as equal } from '../../../../../../shared/collections/structural-value-equality'
@@ -55,6 +56,8 @@ export class AgentStatusProjectionState {
   }
   /** Remote contexts applied to rows at the last publish, to tell which rows a host's reply moved. */
   remoteRows: Readonly<Record<string, AgentStatusOrchestrationContext>> = {}
+  /** Nested sessions applied to rows at the last publish, to tell which rows moved. */
+  sessionParents: SessionParentsByPaneKey = {}
   // Rows of tabsByWorktree and unifiedTabsByWorktree: those slices report them to the memory census.
   readonly tabs = markCensusBorrowedValues(new Map<string, TerminalTab>())
   readonly tabWorktrees = new Map<string, string>()

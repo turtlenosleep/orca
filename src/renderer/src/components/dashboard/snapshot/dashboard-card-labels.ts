@@ -47,7 +47,7 @@ export function rowConversationName(
   // Why: a child row rendered on its parent's tab does not own that tab's name.
   if (
     row.rowSource === 'subagent' ||
-    (row.lineage?.depth === 1 &&
+    ((row.lineage?.depth ?? 0) > 0 &&
       parentPaneKey !== undefined &&
       parsePaneKey(parentPaneKey)?.tabId === row.tab.id)
   ) {

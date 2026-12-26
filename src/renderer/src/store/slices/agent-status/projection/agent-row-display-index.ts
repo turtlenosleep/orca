@@ -78,7 +78,11 @@ export class AgentRowDisplayIndex {
     if (output) {
       return output
     }
-    const idle = keys.filter((key) => this.placements.get(key)?.state === 'idle')
+    const isIdleHelper = (key: string): boolean => {
+      const placement = this.placements.get(key)
+      return placement?.state === 'idle' && !placement.nestedSession
+    }
+    const idle = keys.filter(isIdleHelper)
     const signal = SUMMARY_STATE_ORDER.find(
       (state) =>
         !['idle', 'done', 'unverifiable'].includes(state) &&
@@ -86,10 +90,10 @@ export class AgentRowDisplayIndex {
     )
     output = {
       keys,
-      active:
-        idle.length < 2 ? keys : keys.filter((key) => this.placements.get(key)?.state !== 'idle'),
+      active: idle.length < 2 ? keys : keys.filter((key) => !isIdleHelper(key)),
       idle: idle.length < 2 ? EMPTY_KEYS : idle,
-      signal
+      signal,
+      nestsSessions: keys.some((key) => this.placements.get(key)?.nestedSession)
     }
     this.childrenOutput.set(key, output)
     return output
@@ -172,15 +176,17 @@ export class AgentRowDisplayIndex {
     )
     this.groups.delete(owner)
     this.summaries.delete(owner)
-    uniqueRows.forEach((row, rank) =>
+    uniqueRows.forEach((row, rank) => {
+      const parent = parents.get(row.paneKey)
       this.placements.set(row.paneKey, {
         owner,
         rank,
-        parent: parents.get(row.paneKey),
+        parent,
+        nestedSession: parent !== undefined && row.sessionParentPaneKeys?.includes(parent),
         state: agentRowDisplayDotState(row),
         agentType: row.agentType
       })
-    )
+    })
     const countsFor = (key: string, visiting: Set<string>): Map<AgentListStatus, number> => {
       const cached = this.descendants.get(key)
       if (cached) {

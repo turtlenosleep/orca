@@ -175,7 +175,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const { name: conversationName, forked } = useAgentRowConversationNaming(agent)
   const primary = getCompactAgentPrimary(agent, conversationName)
   const forkNamed = forked && conversationName !== null
-  const isLineageChild = agent.lineage?.depth === 1
+  const isLineageChild = (agent.lineage?.depth ?? 0) > 0
   // Hold assistant text per positive turn clock; derive during render so a discarded render cannot cache a message
   // and the hold is never one commit behind the message it replaces.
   const turn = agent.entry.stateStartedAt

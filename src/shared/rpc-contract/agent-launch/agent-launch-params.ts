@@ -113,7 +113,10 @@ export const AgentLaunch = lazyZodSchema(() =>
     nativeChatDefault: z.boolean().optional(),
     /** Explicit terminal runs CLI; proven-unsupported chat refuses before creation. Inside replay identity; unknown
      * values refuse. Clients must gate on agent.launch.surface.v1 because older hosts strip this field. */
-    surface: z.enum(AGENT_LAUNCH_SURFACES).optional()
+    surface: z.enum(AGENT_LAUNCH_SURFACES).optional(),
+    /** The Orca session ID to nest the new session under; refused before creation when unknown. Inside replay
+     * identity. Clients must gate on agent.launch.parent.v1 because older hosts strip this field. */
+    parentSessionId: z.string().min(1, 'Missing parent session ID').max(512).optional()
   })
 )
 

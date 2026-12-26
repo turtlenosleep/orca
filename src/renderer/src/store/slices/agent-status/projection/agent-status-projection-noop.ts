@@ -1,5 +1,9 @@
 import { remoteRowContextsFor } from '@/runtime/agent-orchestration/remote-row-orchestration'
 import {
+  changedSessionParentKeys,
+  sessionParentsForRows
+} from '@/runtime/agent-orchestration/session-parent-rows'
+import {
   movedAgentSenderChannels,
   samePublishingHosts
 } from '@/runtime/native-chat/agent-senders/agent-sender-index'
@@ -79,7 +83,10 @@ export function isAgentStatusProjectionNoop(
       }
     }
   }
-  if (remoteRowContextsFor(state) !== data.remoteRows) {
+  if (
+    remoteRowContextsFor(state) !== data.remoteRows ||
+    changedSessionParentKeys(data.sessionParents, sessionParentsForRows(state)).length > 0
+  ) {
     return false
   }
   return sameStructuredAgentSessionOwnerInputs(state, previous)

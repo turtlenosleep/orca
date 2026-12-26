@@ -3,6 +3,10 @@ import {
   orchestrationForStatusRows,
   remoteRowContextsFor
 } from '@/runtime/agent-orchestration/remote-row-orchestration'
+import {
+  changedSessionParentKeys,
+  sessionParentsForRows
+} from '@/runtime/agent-orchestration/session-parent-rows'
 import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusChange } from '../contracts/agent-status-contract'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
@@ -122,6 +126,8 @@ export function stageProjectionTopology(
   // Rows whose remote context changed re-place, as the local map's keys do.
   const remoteRows = remoteRowContextsFor(state)
   changedRemoteRowKeys(data.remoteRows, remoteRows).forEach(markRowAndTabChanged)
+  const sessionParents = sessionParentsForRows(state)
+  changedSessionParentKeys(data.sessionParents, sessionParents).forEach(markRowAndTabChanged)
   const nextUnsupported = stageUnsupportedRows(
     state.migrationUnsupportedByPtyId,
     previous?.migrationUnsupportedByPtyId
@@ -176,6 +182,7 @@ export function stageProjectionTopology(
   return {
     previous,
     remoteRows,
+    sessionParents,
     moved: movedStatusKeys(state.agentStatusByPaneKey),
     changedTabs,
     bindingTabs,

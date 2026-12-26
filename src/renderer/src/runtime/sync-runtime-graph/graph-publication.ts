@@ -40,6 +40,7 @@ import {
   appliedOrchestrationRevision,
   applyOrchestrationReply
 } from './orchestration-graph-revision'
+import { appliedSessionParentsRevision, applySessionParentsReply } from './session-parents-revision'
 import type { RuntimeRendererSyncWindowGraph } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
 export async function syncRuntimeGraph(): Promise<void> {
@@ -74,6 +75,7 @@ export async function syncRuntimeGraph(): Promise<void> {
   const senderWhole = state.agentSenderPublicationsByHost?.local?.['*']
   const senderBase = senderWhole && deliveredAgentSenderRevision(senderWhole)
   const orchestrationBase = appliedOrchestrationRevision(state)
+  const sessionParentsBase = appliedSessionParentsRevision()
   const graph: RuntimeRendererSyncWindowGraph = {
     tabs: [],
     leaves: [],
@@ -92,7 +94,8 @@ export async function syncRuntimeGraph(): Promise<void> {
       : {}),
     // Only what this window applied: main then answers "unchanged" instead of resending rows.
     ...(senderBase ? { agentSenderBase: senderBase } : {}),
-    ...(orchestrationBase !== undefined ? { agentOrchestrationBase: orchestrationBase } : {})
+    ...(orchestrationBase !== undefined ? { agentOrchestrationBase: orchestrationBase } : {}),
+    ...(sessionParentsBase !== undefined ? { sessionParentsBase } : {})
   }
 
   for (const [registrationKey, registeredTab] of mountedTerminalTabEntries()) {
@@ -199,6 +202,7 @@ export async function syncRuntimeGraph(): Promise<void> {
       currentState?.setAgentSenderPublication?.('local', result?.agentSenderAssociations)
     }
     applyOrchestrationReply(currentState, state, orchestrationBase, result)
+    applySessionParentsReply(currentState, result)
     for (const resolution of result?.nativeChatLaunchDraftResolutions ?? []) {
       if (currentState) {
         applyNativeChatLaunchDraftResolved(currentState, {

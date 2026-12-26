@@ -16,6 +16,7 @@ import {
   AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_PARENT_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY
 } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
@@ -49,6 +50,7 @@ export type CliAgentLaunch = {
   sessionOptions?: Record<string, string>
   operationId?: string
   surface?: AgentLaunchSurface
+  parentSessionId?: string
 }
 
 function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
@@ -142,6 +144,12 @@ export async function callAgentLaunch(
   }
   if (launch.surface && !capabilities.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError('incompatible_runtime', SURFACE_UNSUPPORTED_MESSAGE)
+  }
+  if (launch.parentSessionId && !capabilities.includes(AGENT_LAUNCH_PARENT_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'This Orca host cannot start an agent under a parent session. Update Orca on the execution host, or omit --parent.'
+    )
   }
   if (
     launch.agent === 'pi' &&

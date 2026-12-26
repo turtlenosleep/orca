@@ -33,6 +33,7 @@ import type {
 import type { AgentPaneConversationIdentity } from '../conversation/agent-pane-conversation'
 import type { AgentStatusStateUpdate } from '../status-ownership/agent-status-runtime'
 import type { ProgramStatusFacet } from '../../../../../../shared/program-status/facet'
+import type { SessionParentsByPaneKey } from '../../../../../../shared/session-hierarchy/session-parents'
 
 export type AgentStatusSlice = {
   agentSenderPublicationsByHost: AgentSenderPublications
@@ -49,6 +50,9 @@ export type AgentStatusSlice = {
   runtimeAgentOrchestrationByPaneKey: Record<string, AgentStatusOrchestrationContext>
   /** Remote hosts' Dispatch metadata, by host then that host's pane key; kept apart from this computer's. */
   remoteAgentOrchestrationByHost: Record<string, Record<string, AgentStatusOrchestrationContext>>
+  /** Sessions the user nested under another one, by host then that host's pane key; apart from Dispatches. */
+  sessionParentsByHost: Record<string, SessionParentsByPaneKey>
+  setSessionParents: (host: string, parents: SessionParentsByPaneKey) => void
   /** PTYs still reporting legacy numeric pane keys but with registry-backed UUID proof; stored separately from normal hook-reported status. */
   migrationUnsupportedByPtyId: Record<string, MigrationUnsupportedPtyEntry>
   /** Monotonic tick that advances when agent-status freshness boundaries pass. */

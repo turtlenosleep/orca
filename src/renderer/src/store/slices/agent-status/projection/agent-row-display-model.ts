@@ -17,6 +17,8 @@ export type AgentChildren = {
   active: readonly string[]
   idle: readonly string[]
   signal?: AgentListStatus
+  /** A child here is a session the user nested, so the list starts open. */
+  nestsSessions?: boolean
 }
 
 export const EMPTY_CHILDREN: AgentChildren = {
@@ -32,6 +34,7 @@ export function sameKeys(a: readonly string[], b: readonly string[]): boolean {
 export function sameChildren(a: AgentChildren, b: AgentChildren): boolean {
   return (
     a.signal === b.signal &&
+    a.nestsSessions === b.nestsSessions &&
     sameKeys(a.keys, b.keys) &&
     sameKeys(a.active, b.active) &&
     sameKeys(a.idle, b.idle)
@@ -44,6 +47,8 @@ export type Placement = {
   owner: string
   rank: number
   parent?: string
+  /** The user nested this session under `parent`; it is never folded away as an idle helper. */
+  nestedSession?: boolean
   state: AgentListStatus
   agentType: DashboardAgentRow['agentType']
 }

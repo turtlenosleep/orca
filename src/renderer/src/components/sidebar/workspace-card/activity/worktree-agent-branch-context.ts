@@ -14,7 +14,7 @@ export type BranchContext = {
   onDismiss: (paneKey: string) => void
   targets: Map<string, SendTarget> | null
   onSend: (paneKey: string) => void
-  toggleLineage: (paneKey: string) => void
+  toggleLineage: (paneKey: string, nestsSessions?: boolean) => void
   toggleIdle: (paneKey: string) => void
   now: number
 }

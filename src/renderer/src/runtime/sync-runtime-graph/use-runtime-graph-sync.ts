@@ -31,6 +31,9 @@ export function useRuntimeGraphSync(): void {
     }
   }, [])
 
+  // A new link comes with the next graph reply, so ask for one.
+  useEffect(() => window.api.runtime.onSessionParentsChanged?.(scheduleRuntimeGraphSync), [])
+
   useEffect(() => {
     let previousKey = getRuntimeMobileSessionSyncKey(useAppStore.getState())
     return useAppStore.subscribe((state, previousState) => {

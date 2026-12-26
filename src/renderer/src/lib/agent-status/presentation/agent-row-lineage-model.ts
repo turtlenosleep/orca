@@ -4,6 +4,7 @@ import type { AgentStatusEntry } from '../../../../../shared/agent-status/contra
 export type AgentLineageSourceRow = {
   paneKey: string
   entry: Pick<AgentStatusEntry, 'terminalHandle' | 'orchestration'>
+  sessionParentPaneKeys?: readonly string[]
 }
 
 export type AgentRowLineageTree<T extends AgentLineageSourceRow> = {
@@ -24,11 +25,23 @@ function buildPaneKeyByTerminalHandle<T extends AgentLineageSourceRow>(
   return paneKeyByTerminalHandle
 }
 
+/** The nearest session the user nested this row under that has a row here; a closed one is skipped. */
+export function visibleSessionParentPaneKey(
+  row: Pick<AgentLineageSourceRow, 'paneKey' | 'sessionParentPaneKeys'>,
+  rowsByPaneKey: { has(paneKey: string): boolean }
+): string | undefined {
+  return row.sessionParentPaneKeys?.find((key) => key !== row.paneKey && rowsByPaneKey.has(key))
+}
+
 export function resolveAgentRowParentPaneKey<T extends AgentLineageSourceRow>(
   row: T,
   rowsByPaneKey: ReadonlyMap<string, T>,
   paneKeyByTerminalHandle: ReadonlyMap<string, string>
 ): string | undefined {
+  const sessionParentPaneKey = visibleSessionParentPaneKey(row, rowsByPaneKey)
+  if (sessionParentPaneKey) {
+    return sessionParentPaneKey
+  }
   const explicitParentPaneKey = row.entry.orchestration?.parentPaneKey
   if (
     explicitParentPaneKey &&

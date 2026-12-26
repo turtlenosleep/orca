@@ -79,6 +79,8 @@ export type RuntimeNotifier = {
   /** A bot, its automations or its Activity's work changed; debounced by the runtime. */
   botsChanged?(scope: BotChangeScope): void
   orchestrationSessionWorkersChanged?(sessionId: string): void
+  /** Which session is nested under which changed; the window reads it with its next graph reply. */
+  sessionParentsChanged?(): void
   peerMailReturned?(): void
   mcpServersChanged?(): void
   workspaceCleanupRunFinished?(run: WorkspaceCleanupRunFinishedEvent['run']): void

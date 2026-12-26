@@ -39,6 +39,7 @@ import { codexPooledRunFromRecord } from '../../codex/app-server/shared-servers/
 import { holdClosedStructuredAgentSessionSends } from '../agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { withdrawUnsettledQueuedMessages } from '../agent-session-wire/delivery/structured-agent-session-queued-stop'
 import { queuedByPersonInOrca } from '../agent-session-journal/queued-messages/queued-message-table'
+import { sessionParentsOf } from '../../runtime/session-parents/runtime-session-parents'
 
 type ChatHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
@@ -281,6 +282,7 @@ export async function deleteOrcaChat(
   for (const record of chat.records) {
     runtime.reconcileStructuredQuestionAttention(record.location, record.sessionId, null)
   }
+  sessionParentsOf(runtime).forget(chat.root)
   // Share one lookup only within synchronous cleanup. Handover can change Run bindings.
   let db: ReturnType<OrcaRuntimeService['getExistingOrchestrationDb']> | undefined
   const cleanup = {

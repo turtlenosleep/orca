@@ -25,6 +25,7 @@ import type {
 import type { CliStatusCaller } from '../../orchestration/orchestration-caller-status'
 import type { RuntimeHostDescriptor } from '../host-status/runtime-host-descriptor'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import type { SessionParentsReply } from '../../session-hierarchy/session-parents'
 
 export type RuntimeGraphStatus = 'ready' | 'reloading' | 'unavailable'
 
@@ -198,6 +199,8 @@ export type RuntimeSyncWindowGraph = {
   agentSenderBase?: AgentSenderRevision
   /** The orchestration revision this window last applied; main omits an unchanged projection. */
   agentOrchestrationBase?: number
+  /** The nested-session revision this window last applied; main omits an unchanged map. */
+  sessionParentsBase?: string
   /** The sidebar's Project grouping inputs for paired phones; sent only when they changed. */
   projectSectionCatalog?: MobileProjectSectionCatalog
 }
@@ -221,6 +224,8 @@ export type RuntimeSyncWindowGraphResult = RuntimeStatus & {
   agentOrchestrationByPaneKey?: Record<string, AgentStatusOrchestrationContext>
   /** Equal to the window's base when the projection is unchanged; an absent projection is then kept, not cleared. */
   agentOrchestrationRevision?: number
+  /** Sessions the user nested under another one, apart from Dispatch lineage. Absent when there are none. */
+  sessionParents?: SessionParentsReply
   nativeChatLaunchDraftResolutions?: RuntimeNativeChatLaunchDraftResolution[]
   mobileSessionResyncWorktrees?: string[]
 }

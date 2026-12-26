@@ -102,6 +102,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'include-archived': '--include-archived     Include archived workspaces',
     limit: '--limit <n>            Maximum matching workspaces (default 50)'
   },
+  'agent launch': {
+    parent:
+      '--parent <orca_session_id|self> Nest the new session under this one (`self` uses the session you run this in)'
+  },
   'worktree create': {
     'parent-worktree':
       '--parent-worktree <selector> Parent selector such as identity:<identity>, active/current, id:<repo-id>::<path>, branch:<branch>, issue:<number>, path:<path>, folder:<id>, or worktree:<worktreeId>',

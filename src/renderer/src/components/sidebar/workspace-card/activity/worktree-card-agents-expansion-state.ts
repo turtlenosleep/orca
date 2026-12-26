@@ -8,6 +8,8 @@ import {
 export type WorktreeAgentExpansionState = {
   // Child lists start collapsed so spawning subagents cannot grow the card and shift the sidebar.
   expandedLineageParents: ReadonlySet<string>
+  /** Nested sessions are ones the user opened, so their lists start open and this records the folded ones. */
+  collapsedSessionParents?: ReadonlySet<string>
   expandedIdleChildGroups: ReadonlySet<string>
   compactRootListExpanded: boolean
 }
@@ -59,6 +61,7 @@ function persistExpansionState(
   if (
     state.compactRootListExpanded ||
     state.expandedLineageParents.size > 0 ||
+    state.collapsedSessionParents?.size ||
     state.expandedIdleChildGroups.size > 0
   ) {
     expansionByKey.set(key, state)
@@ -113,9 +116,10 @@ function toggleKey(keys: ReadonlySet<string>, key: string): ReadonlySet<string> 
 
 export type WorktreeAgentExpansionControls = {
   expandedLineageParents: ReadonlySet<string>
+  collapsedSessionParents?: ReadonlySet<string>
   expandedIdleChildGroups: ReadonlySet<string>
   compactRootListExpanded: boolean
-  toggleLineageParent: (paneKey: string) => void
+  toggleLineageParent: (paneKey: string, nestsSessions?: boolean) => void
   toggleIdleChildGroup: (parentPaneKey: string) => void
   toggleCompactRootList: () => void
 }
@@ -148,9 +152,19 @@ export function useWorktreeAgentExpansionState(
   )
 
   const toggleLineageParent = useCallback(
-    (paneKey: string) => {
+    (paneKey: string, nestsSessions = false) => {
       const base = readExpansionState(key)
-      commit({ ...base, expandedLineageParents: toggleKey(base.expandedLineageParents, paneKey) })
+      commit(
+        nestsSessions
+          ? {
+              ...base,
+              collapsedSessionParents: toggleKey(
+                base.collapsedSessionParents ?? EMPTY_PANE_KEYS,
+                paneKey
+              )
+            }
+          : { ...base, expandedLineageParents: toggleKey(base.expandedLineageParents, paneKey) }
+      )
     },
     [commit, key]
   )
@@ -173,6 +187,7 @@ export function useWorktreeAgentExpansionState(
 
   return {
     expandedLineageParents: current.expandedLineageParents,
+    collapsedSessionParents: current.collapsedSessionParents,
     expandedIdleChildGroups: current.expandedIdleChildGroups,
     compactRootListExpanded: current.compactRootListExpanded,
     toggleLineageParent,

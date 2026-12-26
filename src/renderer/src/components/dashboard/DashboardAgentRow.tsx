@@ -191,11 +191,19 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
     : (agent.entry.lastAssistantMessage?.trim() ?? '')
   const isInterrupted = agentVerdictDisplayMark(agent.entry) === 'interrupted'
   const lineage = agent.lineage
-  const isLineageChild = lineage?.depth === 1
+  const isLineageChild = (lineage?.depth ?? 0) > 0
   const lineageChildCount = lineage?.childCount ?? 0
   const participatesInLineage = isLineageChild || lineageChildCount > 0
-  const identityTitle =
-    lineageChildCount > 0
+  const identityTitle = lineage?.nestsSessions
+    ? t(
+        'components.sidebar.childSession.nestedCount',
+        '{{agentType}} - child sessions: {{count}}',
+        {
+          agentType: formatAgentTypeLabel(agent.agentType),
+          count: lineageChildCount
+        }
+      )
+    : lineageChildCount > 0
       ? t(
           'auto.components.dashboard.DashboardAgentRow.dispatchedAgents',
           '{{agentType}} - dispatched {{count}} agents',

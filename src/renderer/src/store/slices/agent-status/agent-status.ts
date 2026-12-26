@@ -11,6 +11,7 @@ import { createAgentStatusWorktreeDropActions } from './retirement/agent-status-
 import { createAgentStatusLaunchActions } from './launch-config/agent-status-launch-actions'
 import { createAgentStatusLiveActions } from './live-status/agent-status-live-actions'
 import { createAgentStatusOrchestrationActions } from './orchestration/agent-status-orchestration-actions'
+import { createSessionParentActions } from './orchestration/session-parent-actions'
 import { createAgentStatusProviderSessionActions } from './live-status/agent-status-provider-session-actions'
 import { createAgentStatusProgramStatusActions } from './live-status/agent-status-program-status-actions'
 import { createAgentStatusRecoveryActions } from './sleep-recovery/agent-status-recovery-actions'
@@ -41,6 +42,7 @@ export const createAgentStatusSlice: StateCreator<AppState, [], [], AgentStatusS
     ...createAgentStatusLaunchActions(runtime),
     ...createAgentStatusLiveActions(runtime),
     ...createAgentStatusOrchestrationActions(runtime),
+    ...createSessionParentActions(runtime),
     ...createAgentStatusProviderSessionActions(runtime),
     ...createAgentStatusProgramStatusActions(runtime),
     ...createAgentStatusRecoveryActions(runtime)
@@ -64,6 +66,7 @@ export const createAgentStatusSlice: StateCreator<AppState, [], [], AgentStatusS
     agentConversationsByPaneKey: {},
     runtimeAgentOrchestrationByPaneKey: {},
     remoteAgentOrchestrationByHost: {},
+    sessionParentsByHost: {},
     migrationUnsupportedByPtyId: {},
     agentStatusEpoch: 0,
     transientClearedAgentStatusConnectionIds: {},

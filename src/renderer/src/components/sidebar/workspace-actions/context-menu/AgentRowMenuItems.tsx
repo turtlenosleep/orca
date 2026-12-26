@@ -15,6 +15,7 @@ import { isAgentRowUnvisited } from '@/components/sidebar/workspace-card/activit
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
+import { NewChildSessionMenuItem } from './NewChildSessionMenuItem'
 
 export function AgentRowAwareMenuContent({
   agentRow,
@@ -108,6 +109,7 @@ function AgentRowMenuItems({
         <SquareArrowOutUpRight className="size-3.5" />
         {t('components.sidebar.agentRowMenu.open', 'Open')}
       </DropdownMenuItem>
+      <NewChildSessionMenuItem agent={agent} worktreeId={worktreeId} />
       {markable ? (
         <DropdownMenuItem
           onSelect={() =>

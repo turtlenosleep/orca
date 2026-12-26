@@ -274,7 +274,11 @@ const AgentBranch = React.memo(function AgentBranch({
     return null
   }
   const compact = context.agentActivityDisplayMode === 'compact',
-    expanded = Boolean(context.targets) || context.expansion.expandedLineageParents.has(paneKey)
+    expanded =
+      Boolean(context.targets) ||
+      (children.nestsSessions
+        ? !context.expansion.collapsedSessionParents?.has(paneKey)
+        : context.expansion.expandedLineageParents.has(paneKey))
   const hasChildren = children.keys.length > 0,
     idleExpanded = context.expansion.expandedIdleChildGroups.has(paneKey)
   const target = context.targets
@@ -295,7 +299,9 @@ const AgentBranch = React.memo(function AgentBranch({
     childAgentsExpanded: expanded,
     collapsedChildAgentsState: hasChildren && !expanded ? children.signal : undefined,
     onToggleChildAgents:
-      hasChildren && !context.targets ? () => context.toggleLineage(paneKey) : undefined,
+      hasChildren && !context.targets
+        ? () => context.toggleLineage(paneKey, children.nestsSessions)
+        : undefined,
     isFocusedPane: paneKey === context.focusedPaneKey || (!expanded && focusedDescendant),
     sendTargetStatus: target?.status,
     sendTargetDisabledReason: target?.disabledReason,

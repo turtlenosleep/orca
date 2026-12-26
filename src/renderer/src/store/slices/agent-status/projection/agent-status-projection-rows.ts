@@ -1,6 +1,7 @@
 import type { AppState } from '../../../types'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { orchestrationForStatusRows } from '@/runtime/agent-orchestration/remote-row-orchestration'
+import { withSessionParents } from '@/runtime/agent-orchestration/session-parent-rows'
 import {
   parseAgentStatusPaneIdentity,
   resolveAgentStatusWorktreeId,
@@ -132,12 +133,14 @@ export function stageProjectionRows(
       : tab
     const hasLivePty = Boolean(tabId && state.ptyIdsByTabId[tabId]?.length)
     const suppressed = (data.suppressed.get(key) ?? 0) + (suppressionDeltas.get(key) ?? 0) > 0
-    const rows =
+    const rows = withSessionParents(
       entry && displayTab && worktreeId
         ? buildExplicitWorktreeAgentRows(entry, displayTab, now, hasLivePty, contexts)
         : fallback && worktreeId && !suppressed
           ? [fallback]
-          : EMPTY_ROWS
+          : EMPTY_ROWS,
+      topology.sessionParents
+    )
     let contribution: Contribution | undefined
     const orchestration = entry ? mergeAgentStatusOrchestration(entry, contexts[key]) : undefined
     const summaryWorktreeId = entry

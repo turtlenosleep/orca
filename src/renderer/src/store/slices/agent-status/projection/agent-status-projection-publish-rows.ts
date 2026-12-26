@@ -91,6 +91,7 @@ function movesInArrangement(prior: DashboardAgentRow, row: DashboardAgentRow): b
   const after = row.entry
   return (
     compareWorktreeAgentRows(prior, row) !== 0 ||
+    !equal(prior.sessionParentPaneKeys, row.sessionParentPaneKeys) ||
     before.orchestration?.parentPaneKey !== after.orchestration?.parentPaneKey ||
     before.terminalHandle !== after.terminalHandle ||
     before.orchestration?.parentTerminalHandle !== after.orchestration?.parentTerminalHandle ||

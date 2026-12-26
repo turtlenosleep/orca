@@ -12,6 +12,7 @@ import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent
 import { resolveAgentLaunchModeOnHost } from '../../../../agent-launch/agent-launch-mode'
 import { assertTuiAgentLaunchEnabled } from '../../../../agent-launch/disabled-agent-launch-refusal'
 
+import { resolveSessionParent } from '../../../session-parents/session-parent-address'
 import type { EarlyAgentLaunchTab } from './agent-launch-tab-publication'
 
 type ResolvedAgentLaunchIntent = Omit<AgentLaunchIntent, 'sessionOptions'> & {
@@ -96,7 +97,11 @@ export async function resolveUnlaunchedIntent(
   runtime: OrcaRuntimeService,
   early: EarlyAgentLaunchTab | null,
   modeOptions: { terminalOnly?: boolean; callerRendersStructured?: boolean } = {}
-): Promise<{ intent: ResolvedAgentLaunchIntent; decidedMode: AgentLaunchModeReceipt }> {
+): Promise<{
+  intent: ResolvedAgentLaunchIntent
+  decidedMode: AgentLaunchModeReceipt
+  parentSessionId?: string
+}> {
   // Before any workspace exists; a reused terminal already runs its agent, so only new launches refuse.
   if (!params.reuseTerminal) {
     assertTuiAgentLaunchEnabled(
@@ -104,6 +109,7 @@ export async function resolveUnlaunchedIntent(
       runtime.requireStore().getSettings().disabledTuiAgents
     )
   }
+  const parentSessionId = await resolveSessionParent(runtime, params)
   const intent = await agentLaunchIntent(params, runtime, early?.paneKey)
   await validateReusedTerminal(intent, runtime)
   const preflight = decideAgentLaunchIntentMode({ intent, runtime, ...modeOptions })
@@ -124,5 +130,5 @@ export async function resolveUnlaunchedIntent(
         )
       : preflight
   assertTerminalLaunchAdmissible(intent, decidedMode.mode)
-  return { intent, decidedMode }
+  return { intent, decidedMode, ...(parentSessionId ? { parentSessionId } : {}) }
 }

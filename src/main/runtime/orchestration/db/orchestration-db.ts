@@ -109,6 +109,7 @@ import { FederationRelayReportStore } from '../legacy-remote/federation-relay-re
 import { FederationRelayAckStore } from './federation/federation-relay-ack'
 import { FederationRelayImportStore } from '../legacy-remote-home/federation-relay-import'
 import { OrchestrationResetStore } from './reset/orchestration-reset'
+import { SessionParentStore } from './session-parents/session-parent-store'
 
 export class OrchestrationDb extends OrchestrationConnection {
   readonly runs = new RunStore(this)
@@ -186,6 +187,7 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly peerMail: PeerMailStore
   readonly peerRuns: PeerRunStore
   readonly mutationReceipts: MutationReceiptStore
+  readonly sessionParents: SessionParentStore
 
   constructor(dbPath: (string & {}) | ':memory:') {
     super()
@@ -229,6 +231,7 @@ export class OrchestrationDb extends OrchestrationConnection {
       () => this.receiptWriteListener?.(),
       () => this.crewChanges.notify()
     )
+    this.sessionParents = new SessionParentStore(db)
   }
 
   private open(dbPath: string): void {

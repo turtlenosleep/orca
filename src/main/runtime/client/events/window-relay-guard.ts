@@ -58,6 +58,7 @@ export const WINDOW_RELAY_TABLE: { [M in NotifierMethod]-?: WindowRelayRow<M> } 
   browserProfilesChanged: 'host',
   botsChanged: 'host',
   orchestrationSessionWorkersChanged: 'host',
+  sessionParentsChanged: 'host',
   peerMailReturned: 'host',
   mcpServersChanged: 'host',
   accountSelectedElsewhere: 'host',

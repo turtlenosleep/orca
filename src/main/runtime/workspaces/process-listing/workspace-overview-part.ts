@@ -75,6 +75,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       terminalTitleEvidenceByRow,
       rowSources,
       orchestrationByPaneKey: bots.agentOrchestrationByPaneKey(),
+      sessionParents: this.deps.agents.agentProjections.sessionParents,
       getSummary: draft.getSummary,
       conversationName: mail.orchestrationSenderNames.agentRowNamer(),
       agentList: events.agentList.read(),

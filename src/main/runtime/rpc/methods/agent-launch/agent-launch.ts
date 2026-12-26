@@ -54,15 +54,17 @@ import {
 } from './agent-launch-tab-publication'
 import { legacyAgentLaunchCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
 import { activeAgentLaunchesFor } from './agent-launch-active'
+import { nestLaunchedSession } from '../../../session-parents/launched-session-nesting'
 
 async function runAgentLaunch(
-  { intent, decidedMode }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
+  { intent, decidedMode, parentSessionId }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
   context: HostLaunchContext,
   view: AgentLaunchView,
   replaySafe?: ReplaySafeLaunch
 ): Promise<AgentLaunchResult> {
   const callerNavigationId = agentLaunchCallerNavigationId(context)
-  const result = await executeAgentLaunch({
+  const nesting = nestLaunchedSession(context.runtime, parentSessionId)
+  const launching = executeAgentLaunch({
     runtime: context.runtime,
     intent,
     decidedMode,
@@ -79,6 +81,7 @@ async function runAgentLaunch(
     workspaces: agentLaunchWorkspaceFactory(context, intent.agent),
     // The tab is shown as it is published, not after a prompt that can take a minute to land.
     onSurfacePublished: async (surface) => {
+      nesting.published(surface.outcome)
       try {
         context.agentLaunchPolicy?.onSurfacePublished?.(surface)
       } catch (error) {
@@ -95,7 +98,7 @@ async function runAgentLaunch(
       )
     }
   })
-  return withPlacement(result, view)
+  return withPlacement(await nesting.settled(launching), view)
 }
 
 /** Legacy unnamed launches retain the bounded create dedupe cache; named operations use durable admission. */

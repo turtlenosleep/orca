@@ -27246,6 +27246,13 @@
       }
     },
     "sidebar": {
+      "childSession": {
+        "new": "New Child Session",
+        "nestedCount": "{{agentType}} - child sessions: {{count}}",
+        "parentNotReady": "This agent hasn't reported its session yet. Send it a message, then try again.",
+        "hostTooOld": "Update Orca on this workspace's host to add child sessions.",
+        "failed": "Couldn't add a child session."
+      },
       "agentRowMenu": {
         "open": "Open",
         "copyId": "Copy ID"

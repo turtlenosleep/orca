@@ -47,6 +47,7 @@ export type RuntimeStatusStoreState = RuntimeStatusSlice &
       | 'remoteBrowserPageHandlesByPageId'
       | 'retainRuntimeDetectedAgents'
       | 'setRuntimeAgentOrchestrationByPaneKey'
+      | 'setSessionParents'
       | 'retainRuntimeTerminalQuickCommands'
       | 'retainEnvironmentSshState'
       | 'clearRuntimeDetectedAgents'

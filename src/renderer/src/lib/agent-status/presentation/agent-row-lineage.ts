@@ -2,11 +2,13 @@ import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboar
 import { buildAgentRowLineageTree } from './agent-row-lineage-model'
 
 export type AgentRowLineagePresentation = {
-  depth: 0 | 1
+  depth: number
   parentPaneKey?: string
   isFirstSibling: boolean
   isLastSibling: boolean
   childCount: number
+  /** Some children are sessions the user nested here, not agents this one dispatched. */
+  nestsSessions?: true
 }
 
 export type DashboardAgentRowWithLineage = DashboardAgentRow & {
@@ -44,13 +46,21 @@ export function applyAgentRowLineage(rows: DashboardAgentRow[]): DashboardAgentR
 
   const emitSubtree = (row: DashboardAgentRow, lineage: AgentRowLineagePresentation): void => {
     const children = childrenByParentPaneKey.get(row.paneKey) ?? []
-    if (!emitRow(row, { ...lineage, childCount: children.length })) {
+    const nestsSessions = children.some((child) =>
+      child.sessionParentPaneKeys?.includes(row.paneKey)
+    )
+    if (
+      !emitRow(row, {
+        ...lineage,
+        childCount: children.length,
+        ...(nestsSessions ? { nestsSessions } : {})
+      })
+    ) {
       return
     }
     children.forEach((child, index) => {
       emitSubtree(child, {
-        // Keep nested dispatch under its nearest visible parent while capping indentation to preserve prompt width.
-        depth: 1,
+        depth: lineage.depth + 1,
         parentPaneKey: row.paneKey,
         isFirstSibling: index === 0,
         isLastSibling: index === children.length - 1,

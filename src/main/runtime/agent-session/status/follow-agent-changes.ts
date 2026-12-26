@@ -42,6 +42,8 @@ export function followAgentChanges(parts: RuntimeParts): void {
     }
   })
 
+  followNestedSessions(parts)
+
   // The sidebar's stamps, before any status store attaches, so its rows reach them as seeds.
   parts.sidebar.sidebarFacts?.sortStamps.attachAgentTransitions(agentTransitions)
 
@@ -51,6 +53,16 @@ export function followAgentChanges(parts: RuntimeParts): void {
     isOwnerWorkPane(service, paneKey, worktreeId)
   phoneAlerts.terminalAgentPhonePush.isHostListPane = agentTransitions.isHostListPane
   publishTerminalAgentAttention(agentTransitions, (event) => events.emitClientEvent(event))
+}
+
+/** Windows and paired desktops re-read which session is nested under which when a link or its pane changes. */
+function followNestedSessions({ agents, events, host, window }: RuntimeParts): void {
+  const { sessionParents } = agents.agentProjections
+  sessionParents.onChanged = () => {
+    window.notifier?.sessionParentsChanged?.()
+    events.emitClientEvent({ type: 'agentOrchestrationChanged' })
+  }
+  host.inputs.subscribeAgentStatusRowChanges?.((paneKey) => sessionParents.paneChanged(paneKey))
 }
 
 /** A statusless Kimi's turn end reaches no title or OSC 7501 edge, so its hook offers the mail. */

@@ -22,11 +22,14 @@ export type DashboardAgentRow = {
   startedAt: number
   /** Subagent rows only: what the row shows, decided once for every surface. */
   childRow?: AgentChildRowModel
+  /** Panes of the sessions the user nested this one under, parent first. */
+  sessionParentPaneKeys?: readonly string[]
   lineage?: {
-    depth: 0 | 1
+    depth: number
     parentPaneKey?: string
     isFirstSibling: boolean
     isLastSibling: boolean
     childCount: number
+    nestsSessions?: true
   }
 }

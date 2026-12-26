@@ -26,6 +26,7 @@ export function publishProjectionTopology(
   }
   data.inputs = captureAgentStatusProjectionInputs(state)
   data.remoteRows = topology.remoteRows
+  data.sessionParents = topology.sessionParents
   represented.commitInto(data.represented)
   for (const [id, tab] of nextTabs) {
     if (tab) {

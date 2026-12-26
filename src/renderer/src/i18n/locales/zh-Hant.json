@@ -27166,6 +27166,13 @@
       }
     },
     "sidebar": {
+      "childSession": {
+        "new": "新增子 Session",
+        "nestedCount": "{{agentType}} - 子 Session：{{count}}",
+        "parentNotReady": "這個代理程式還沒回報它的 Session。先傳一則訊息給它，再試一次。",
+        "hostTooOld": "請先更新此工作區所在主機上的 Orca，才能新增子 Session。",
+        "failed": "無法新增子 Session。"
+      },
       "agentRowMenu": {
         "open": "開啟",
         "copyId": "複製 ID"

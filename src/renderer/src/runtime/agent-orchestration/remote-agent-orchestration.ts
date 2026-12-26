@@ -14,6 +14,7 @@ import {
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { parseSessionParentsReply } from '../../../../shared/session-hierarchy/session-parents'
 
 type HostRead = {
   reading: boolean
@@ -24,6 +25,8 @@ type HostRead = {
   revision: number | null
   revisionAt: number | null
   hadContexts: boolean
+  /** Last nested-session revision applied from this host; its own epoch marks a restart. */
+  sessionParentsRevision?: string
   retryTimer: ReturnType<typeof setTimeout> | null
 }
 
@@ -135,6 +138,9 @@ async function readHost(environmentId: string, read: HostRead, attempt: number):
   const connectionGeneration = getRuntimeEnvironmentConnectionGeneration(environmentId)
   const hasCachedContexts =
     useAppStore.getState().remoteAgentOrchestrationByHost[hostId] !== undefined
+  const hasCachedSessionParents =
+    read.sessionParentsRevision !== undefined &&
+    useAppStore.getState().sessionParentsByHost[hostId] !== undefined
   const sinceRevision =
     read.revision !== null &&
     read.revisionAt === connectionGeneration &&
@@ -145,12 +151,22 @@ async function readHost(environmentId: string, read: HostRead, attempt: number):
     const result = await callRuntimeRpc<unknown>(
       { kind: 'environment', environmentId },
       AGENT_ACTIVITY_ORCHESTRATION_METHOD,
-      sinceRevision !== undefined ? { sinceRevision } : undefined,
+      {
+        ...(sinceRevision !== undefined ? { sinceRevision } : {}),
+        ...(hasCachedSessionParents ? { sessionParentsSince: read.sessionParentsRevision } : {})
+      },
       // Event-driven bookkeeping: never wake an idle host or count as user activity.
       { suppressFeatureInteraction: true, background: true }
     )
     // A host removed mid-read must not leave its lineage behind.
     if (!hostRemoved(environmentId)) {
+      const sessionParents = parseSessionParentsReply(
+        isPlainRecord(result) ? result.sessionParents : undefined
+      )
+      if (!sessionParents || sessionParents.byPaneKey) {
+        useAppStore.getState().setSessionParents(hostId, sessionParents?.byPaneKey ?? {})
+        read.sessionParentsRevision = sessionParents?.revision
+      }
       const revision = parseRevision(result)
       const unchanged = isPlainRecord(result) && result.unchanged === true
       if (unchanged && sinceRevision !== undefined) {

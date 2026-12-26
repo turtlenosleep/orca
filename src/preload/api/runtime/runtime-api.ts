@@ -101,6 +101,7 @@ export type RuntimeApi = {
     onOrchestrationSessionWorkersChanged?: (
       callback: (event: { sessionId: string }) => void
     ) => () => void
+    onSessionParentsChanged?: (callback: () => void) => () => void
     onPeerMailReturned?: (callback: () => void) => () => void
     onMcpServersChanged?: (callback: () => void) => () => void
   }

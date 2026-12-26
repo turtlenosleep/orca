@@ -27,6 +27,7 @@ import {
   agentAttentionTurnAt,
   type AgentAttentionTurn
 } from '../../../../../shared/agent-status/presentation/agent-turn-unread'
+import { sessionParentsOf } from '../../../session-parents/runtime-session-parents'
 
 function activityMarksRegistry(runtime: { requireStore: () => RuntimeStore }) {
   try {
@@ -279,7 +280,12 @@ export const AGENT_ACTIVITY_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: AgentActivityOrchestrationParams,
-    handler: async (params, { runtime }): Promise<AgentActivityOrchestrationResult> =>
-      runtime.readAgentOrchestrationSince(params.sinceRevision)
+    handler: async (params, { runtime }): Promise<AgentActivityOrchestrationResult> => {
+      const sessionParents = sessionParentsOf(runtime).reply(params.sessionParentsSince)
+      return {
+        ...runtime.readAgentOrchestrationSince(params.sinceRevision),
+        ...(sessionParents ? { sessionParents } : {})
+      }
+    }
   })
 ]

@@ -116,6 +116,7 @@ export function attachRuntimeWorktreeAgentRows(args: {
     readonly RuntimeTerminalTitleEvidence[]
   >
   orchestrationByPaneKey: Record<string, OrchestrationDisplay> | null | undefined
+  sessionParents?: { parentPaneKeysOf(paneKey: string): readonly string[] | undefined }
   getSummary: RuntimeWorktreePsSummaryLookup
   conversationName?: (source: RuntimeWorktreeAgentSource) => string | null
   /** The desktop window's Agents-list verdicts; null when no window has published them. */
@@ -147,11 +148,15 @@ export function attachRuntimeWorktreeAgentRows(args: {
       args.conversationName
     )
     const address = agentAddress(source)
+    const sessionParentPaneKey = args.sessionParents
+      ?.parentPaneKeysOf(source.paneKey)
+      ?.find((paneKey) => paneKey !== source.paneKey && rowSources.has(paneKey))
     const row: RuntimeWorktreeAgentRow = {
       paneKey: source.paneKey,
       ...(address ? { address } : {}),
       ...(source.orcaSessionId ? { orcaSessionId: source.orcaSessionId } : {}),
       parentPaneKey,
+      ...(sessionParentPaneKey ? { sessionParentPaneKey } : {}),
       state: source.state,
       ...(source.workingMode ? { workingMode: source.workingMode } : {}),
       agentType: source.agentType,

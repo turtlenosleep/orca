@@ -44,7 +44,7 @@ export function useAgentRowConversationNaming(agent: DashboardAgentRow): {
 } {
   const parentPaneKey = agent.entry.orchestration?.parentPaneKey
   const usesParentTab =
-    agent.lineage?.depth === 1 &&
+    (agent.lineage?.depth ?? 0) > 0 &&
     parentPaneKey !== undefined &&
     parsePaneKey(parentPaneKey)?.tabId === agent.tab.id
   const cannotOwnTabName = agent.rowSource === 'subagent' || usesParentTab

@@ -12,7 +12,7 @@ export type WindowGraphSyncRepliesHost = {
   readonly authority: WindowGraphAuthority
   readonly projections: Pick<
     ReturnType<typeof createRuntimeAgentProjections>,
-    'senders' | 'orchestrationReply'
+    'senders' | 'orchestrationReply' | 'sessionParents'
   >
   getStatus(): RuntimeStatus
   launchDraftResolutions(): NonNullable<
@@ -56,10 +56,12 @@ export class WindowGraphSyncReplies {
         const nativeChatLaunchDraftResolutions = this.host
           .launchDraftResolutions()
           .map(({ tabId, text, createdAt }) => ({ tabId, text, createdAt }))
+        const sessionParents = projections.sessionParents.reply(graph.sessionParentsBase)
         return {
           ...this.host.getStatus(),
           ...(omitSenders ? {} : this.host.senderReply(graph.agentSenderBase)),
           ...projections.orchestrationReply.since(graph.agentOrchestrationBase),
+          ...(sessionParents ? { sessionParents } : {}),
           ...(nativeChatLaunchDraftResolutions.length > 0
             ? { nativeChatLaunchDraftResolutions }
             : {}),

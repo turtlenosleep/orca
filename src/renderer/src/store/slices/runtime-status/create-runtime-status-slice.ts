@@ -158,6 +158,7 @@ export const createRuntimeStatusSlice: (
     ]
     for (const id of lineageRetired) {
       get().setRuntimeAgentOrchestrationByPaneKey?.({}, toRuntimeExecutionHostId(id))
+      get().setSessionParents?.(toRuntimeExecutionHostId(id), {})
     }
     get().forgetRemoteServerUpdates?.(lineageRetired)
     get().invalidateWorkspaceSpaceForEnvironments?.(lineageRetired)
