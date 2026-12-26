@@ -1,3 +1,4 @@
+import { noteFirstLine } from '@/lib/first-line-diagnostics'
 import { forgetHostSleptTerminal, isHostSleptTerminal } from './attachment/host-slept-terminals'
 import type { TerminalOutputCadence } from '../../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -346,6 +347,7 @@ export function createRemoteRuntimePtyTransport(
 
   function setAttachmentReady(ready: boolean): void {
     attachmentReady = ready
+    noteFirstLine('attachmentReady', ready, handle, connected)
     if (!ready) {
       return
     }
@@ -785,6 +787,7 @@ export function createRemoteRuntimePtyTransport(
 
   function emitRecoveryState(force = false): void {
     const state = getRecoveryState()
+    noteFirstLine('recovery', state.phase, handle, state.epoch, state.attempt)
     const key = `${state.phase}:${state.epoch}:${state.attempt}:${state.reason ?? ''}:${state.cause ?? ''}:${state.waiting ?? ''}:${state.waitReason ?? ''}:${state.failure ?? ''}`
     if (!force && key === lastRecoveryStateKey) {
       return
@@ -2009,6 +2012,7 @@ export function createRemoteRuntimePtyTransport(
             replaceFitOverridePtyId(replacedPtyId, remotePtyId)
             replaceDriverPtyId(replacedPtyId, remotePtyId)
             discardUnconfirmedInput()
+            noteFirstLine('replaced', handle)
             opts.onTerminalReplaced?.()
           }
           if (authoritativePtyIncarnationId) {
@@ -2119,6 +2123,7 @@ export function createRemoteRuntimePtyTransport(
   }
 
   function discardPendingInput(replaced?: 'replaced'): void {
+    noteFirstLine('discard', replaced, recoveryInputHold.hasPendingInput())
     heldInputRelease = null
     recoveryInputHold.discard(replaced)
     if (replaced) {
@@ -2537,6 +2542,14 @@ export function createRemoteRuntimePtyTransport(
       return false
     }
     const stream = getCurrentMultiplexedStream(targetHandle)
+    noteFirstLine(
+      'send',
+      text,
+      queryReply,
+      targetHandle,
+      stream !== null,
+      stream?.acknowledgesInput()
+    )
     if (
       !queryReply &&
       (heldInputRelease?.waitingForValidation || (!stream && recoveryInputHold.isHolding()))
@@ -2642,6 +2655,7 @@ export function createRemoteRuntimePtyTransport(
   }
 
   function sendViewportUpdate(cols: number, rows: number, claim = false): void {
+    noteFirstLine('viewport', cols, rows, claim, handle, connected)
     const targetHandle = handle
     if (!connected || !targetHandle) {
       return
@@ -2939,6 +2953,7 @@ export function createRemoteRuntimePtyTransport(
       recoveryInputHold.retarget(handle, { handle: nextHandle, incarnationId: nextIncarnationId })
     } else if (changed) {
       discardPendingInput('replaced')
+      noteFirstLine('replaced', handle)
       opts.onTerminalReplaced?.()
     }
 
@@ -3729,6 +3744,7 @@ export function createRemoteRuntimePtyTransport(
           }
         },
         onInputAck: (appliedSeq, kind) => {
+          noteFirstLine('ack', appliedSeq, kind)
           if (isCurrentSubscription()) {
             inputJournal.acknowledge(appliedSeq, kind)
           }
@@ -4600,6 +4616,16 @@ export function createRemoteRuntimePtyTransport(
 
     // Why: the kind only gates the local hold; terminal.send gets no kind, so the host classifies desktop bytes itself.
     sendInput(data, inputKind): boolean {
+      noteFirstLine(
+        'tx',
+        inputKind,
+        shouldHoldInput(),
+        recoveryInputHold.isHolding(),
+        inputBlocked(),
+        connected,
+        connecting,
+        handle
+      )
       if (inputKind === 'driving') {
         requestUserWake('key')
       }

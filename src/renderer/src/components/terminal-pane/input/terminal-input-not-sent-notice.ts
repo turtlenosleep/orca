@@ -1,8 +1,10 @@
+import { noteFirstLine } from '@/lib/first-line-diagnostics'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 
 /** Disclose input lost during endpoint replacement; say may because unacknowledged writes can reach the old shell and retyping could duplicate them. */
 export function notifyTerminalInputNotSent(tabId: string): void {
+  noteFirstLine('notice')
   toast.info(
     translate(
       'terminal.restartedInputNotSent',
@@ -15,6 +17,7 @@ export function notifyTerminalInputNotSent(tabId: string): void {
 
 /** Keys typed while a terminal was still starting were dropped so they could not reach the wrong shell. */
 export function notifyTerminalTypingDiscardedBeforeBind(tabId: string): void {
+  noteFirstLine('notice')
   toast.info(
     translate(
       'terminal.typingBeforeStartNotSent',

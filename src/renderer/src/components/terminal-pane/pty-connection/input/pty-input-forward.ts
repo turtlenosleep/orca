@@ -1,3 +1,4 @@
+import { noteFirstLine } from '@/lib/first-line-diagnostics'
 import { subscribeToTerminalInputData } from '../../input/terminal-user-input-signal'
 import { rescalePixelMouseReport } from '../../emulation/terminal-capability-replies'
 import { isPassiveTerminalInputReport } from '../../input/terminal-passive-input-report'
@@ -64,6 +65,15 @@ type PtyInputForwardSession = PaneSessionBase &
 export function installPtyInputForward(session: PtyInputForwardSession): void {
   session.interruptedLine = createInterruptedLineGuard()
   session.forwardPtyInput = (data: string, wasUserInput = false): void => {
+    noteFirstLine(
+      'fwd',
+      session.pane.id,
+      data,
+      wasUserInput,
+      session.transport.getPtyId(),
+      session.transport.isConnected?.(),
+      session.transport.getRecoveryState?.().phase
+    )
     if (wasUserInput) {
       noteTerminalWebglAtlasTyping()
     }
@@ -74,12 +84,14 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
         isXtermMouseReport(data) ||
         (isXtermWheelCursorKey(data) && session.pane.terminal.buffer.active.type === 'alternate'))
     ) {
+      noteFirstLine('fwd-return', 1)
       return
     }
     const currentPtyId = session.transport.getPtyId()
     // Protocol replies keep the TUI responsive while an account notice blocks typing; user-typed modified F3 shares CPR bytes and stays typing.
     if (!wasUserInput && isTerminalQueryReply(data)) {
       session.sendDesktopQueryReplyImmediate(data)
+      noteFirstLine('fwd-return', 2)
       return
     }
     // Account switches change runtime auth; block stale-pane typing until restart, using persisted IDs during unbound reconnect windows.
@@ -91,11 +103,13 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
       })
     ) {
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 3)
       return
     }
     // Mobile driver lock withholds desktop input until explicit Take back restores input and dimensions.
     if (currentPtyId && isPtyLocked(currentPtyId)) {
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 4)
       return
     }
     if (
@@ -105,11 +119,13 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
     ) {
       // Why: Codex can leave focus reporting armed after a Windows turn, but
       // disabling the mode would permanently silence focus events on resume.
+      noteFirstLine('fwd-return', 5)
       return
     }
     // Reply to device queries before blocking stale-line tails; dropping replies hangs TUIs, but replaying a replaced shell’s partial command could execute its suffix (#10065).
     if (shouldDropQuarantinedTerminalInput(session.deps.tabId, data)) {
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 6)
       return
     }
     if (
@@ -118,10 +134,12 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
       session.interruptedLine.shouldDropTyped(data)
     ) {
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 7)
       return
     }
     if (session.captureAgentPreReadyInput?.(data, wasUserInput)) {
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 8)
       return
     }
     if (!wasUserInput && !isPassiveTerminalInputReport(data)) {
@@ -176,6 +194,7 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
           return null
         })
       session.setPendingTerminalInputWrite(writePromise)
+      noteFirstLine('fwd-return', 9)
       return
     }
     if (intent) {
@@ -192,12 +211,14 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
         session.requestRecoveryForUndeliverableInput()
       }
       session.clearPendingTerminalInputIntent()
+      noteFirstLine('fwd-return', 10)
       return
     }
     session.claimViewportForUserActivity(data)
     const sent = session.predictiveEcho?.isRemote()
       ? session.predictiveEcho.runForwardedInput(() => session.transport.sendInput(data, inputKind))
       : session.transport.sendInput(data, inputKind)
+    noteFirstLine('sent', sent)
     if (sent) {
       if (wasUserInput) {
         recordAdmittedTerminalUserInput()

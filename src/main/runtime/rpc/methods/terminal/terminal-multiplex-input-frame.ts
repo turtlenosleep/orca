@@ -1,3 +1,4 @@
+import { appendFile } from 'node:fs/promises'
 import {
   TERMINAL_STREAM_INPUT_FLAG_QUERY_REPLY,
   decodeTerminalStreamText,
@@ -12,6 +13,13 @@ import type {
 } from './terminal-input-sequence-ledger'
 import type { TerminalMultiplexConnection } from './terminal-multiplex-connection'
 import type { TerminalMultiplexStream } from './terminal-stream-types'
+
+/** Throwaway notes for one test round. */
+export const diag = (...note: unknown[]): void => {
+  void appendFile('/tmp/orca-input-diag.log', `${JSON.stringify([Date.now(), ...note])}\n`).catch(
+    () => undefined
+  )
+}
 
 function isInputLocked(runtime: OrcaRuntimeService, stream: TerminalMultiplexStream): boolean {
   return isTerminalInputLockedForClient(runtime, stream.ptyId, stream.client)
@@ -49,6 +57,16 @@ export function handleMultiplexInputFrame(
   const inputSessionId = frame.seq > 0 ? stream.inputSessionId : null
   const sequenced = inputSessionId !== null
   const arrivedAt = performance.now()
+  diag(
+    'frame',
+    stream.terminal,
+    stream.ptyId,
+    frame.seq,
+    text,
+    isInputLocked(runtime, stream),
+    isSecondQueryReply(runtime, stream, frame, text),
+    runtime.getTerminalSize?.(stream.ptyId)
+  )
   // Mark policy-dropped locked/unclaimed input applied so replay cannot run it later; empty sequences fill abandoned slots.
   const deliver = async (): Promise<TerminalInputWriteOutcome> => {
     if (
@@ -59,6 +77,7 @@ export function handleMultiplexInputFrame(
       return 'applied'
     }
     const claimed = await inputClaimTail
+    diag('claimed', frame.seq, claimed)
     if (!claimed || isInputLocked(runtime, stream)) {
       return 'applied'
     }
@@ -74,6 +93,7 @@ export function handleMultiplexInputFrame(
       // Ack only after provider handoff because clients delete their replay copy.
       requireWriteSettlement: sequenced
     })
+    diag('outcome', frame.seq, outcome)
     if (!sequenced && outcome !== 'paused') {
       state.notifyStreamWriteUnavailable(stream, outcome)
     }

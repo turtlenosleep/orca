@@ -8,7 +8,7 @@ import {
   TerminalMultiplexSnapshotRequestFrame
 } from './stream-schemas'
 import { getTerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
-import { handleMultiplexInputFrame } from './terminal-multiplex-input-frame'
+import { diag, handleMultiplexInputFrame } from './terminal-multiplex-input-frame'
 import {
   getOutputAfterSnapshotSeq,
   normalizeMultiplexSnapshotScrollbackRows
@@ -143,6 +143,7 @@ export function installMultiplexSlotFrames(state: TerminalMultiplexConnection): 
         return
       }
       stream.registeredRemoteDesktopDriver = true
+      diag('claimFrame', stream.ptyId, viewport)
       const claim = () => {
         // Unsubscribe can run while an earlier claim is settling. Never re-register a closed viewer.
         if (!isMultiplexStreamAttached(state, stream)) {
@@ -157,7 +158,13 @@ export function installMultiplexSlotFrames(state: TerminalMultiplexConnection): 
           true
         )
       }
-      stream.desktopClaimTail = stream.desktopClaimTail.then(claim, claim).catch(() => false)
+      stream.desktopClaimTail = stream.desktopClaimTail
+        .then(claim, claim)
+        .catch((error: unknown) => {
+          diag('claimThrew', String(error))
+          return false
+        })
+      void stream.desktopClaimTail.then((ok) => diag('claimDone', ok))
       return
     }
     if (frame.opcode === TerminalStreamOpcode.SnapshotRequest) {

@@ -1,3 +1,4 @@
+import { noteFirstLine } from '@/lib/first-line-diagnostics'
 import { useAppStore } from '@/store/index'
 import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { locateTerminalTab } from '@/store/terminals/ownership/terminal-tab-location'
@@ -296,6 +297,7 @@ export async function requestTerminalPaneRecovery(request: RecoveryRequest): Pro
     })
     return false
   }
+  noteFirstLine('recoveryRequest', request.reason, request.endpointReplaced, result)
   if (!result.remounted) {
     if (result.declinedBy === 'tab-missing') {
       // Vanished tabs cannot recover, but retain evidence that a certified-dead pane requested it.
