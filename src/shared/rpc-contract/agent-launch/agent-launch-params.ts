@@ -116,7 +116,10 @@ export const AgentLaunch = lazyZodSchema(() =>
     surface: z.enum(AGENT_LAUNCH_SURFACES).optional(),
     /** The Orca session ID to nest the new session under; refused before creation when unknown. Inside replay
      * identity. Clients must gate on agent.launch.parent.v1 because older hosts strip this field. */
-    parentSessionId: z.string().min(1, 'Missing parent session ID').max(512).optional()
+    parentSessionId: z.string().min(1, 'Missing parent session ID').max(512).optional(),
+    /** With `parentSessionId`: the parent handed over `prompt` itself, so the child's result is mailed to it.
+     * Inside replay identity; hosts without agent.relatives.v1 strip it and mail nothing. */
+    parentAwaitsResult: z.boolean().optional()
   })
 )
 

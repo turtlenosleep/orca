@@ -1,9 +1,16 @@
 // Which session the user nested each session under. Kept apart from Dispatches, which expire.
 import type Database from '../../../../sqlite/sync-database'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import {
   sessionAncestors,
   wouldCreateSessionParentCycle
 } from '../../../../../shared/session-hierarchy/session-parents'
+import type { MessageInsert } from '../messages/message-insert'
+import {
+  SESSION_CHILD_TASK_SCHEMA_SQL,
+  SessionChildTasks,
+  type SessionChildTask
+} from './session-child-tasks'
 
 export const SESSION_PARENT_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS session_parents (
@@ -16,7 +23,7 @@ CREATE TABLE IF NOT EXISTS session_parent_pending (
   parent_session_id TEXT NOT NULL,
   created_at        TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`
+${SESSION_CHILD_TASK_SCHEMA_SQL}`
 
 type SessionParentLinks = {
   parentOf: ReadonlyMap<string, string>
@@ -27,8 +34,53 @@ type SessionParentLinks = {
 export class SessionParentStore {
   // Read on every window graph reply, so held in memory; this process is the only writer.
   private cached: SessionParentLinks | null = null
+  readonly tasks: SessionChildTasks
+  /** The session behind a mail address; only the runtime knows a terminal's. */
+  sessionOfAddress: (address: string, paneKey?: string) => string | undefined = () => undefined
 
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly db: Database.Database) {
+    this.tasks = new SessionChildTasks(db)
+  }
+
+  /** Runs as the mail is stored, before its reader is woken: a parent's mail to a child owes a result. */
+  mailStored(mail: MessageInsert, messageId: string): void {
+    const { parentOf } = this.links()
+    if (
+      parentOf.size === 0 ||
+      mail.type === 'heartbeat' ||
+      mail.handled ||
+      // A Dispatch's worker reports with worker_done.
+      mail.to.startsWith('dispatch:')
+    ) {
+      return
+    }
+    const child = this.sessionOfAddress(
+      mail.addressedSession ? `${ORCA_SESSION_ADDRESS_PREFIX}${mail.addressedSession}` : mail.to
+    )
+    const sender = child && this.sessionOfAddress(mail.from, mail.senderPaneKey)
+    if (child && sender && sessionAncestors(child, parentOf).includes(sender)) {
+      this.tasks.handOver({
+        childId: child,
+        parentSessionId: sender,
+        messageId,
+        handedAt: Date.now()
+      })
+    }
+  }
+
+  /** Stores a child's report and settles its task together, so a crash neither loses nor repeats it. */
+  settleWith<T extends { id: string }>(task: SessionChildTask, storeReport: () => T): T {
+    return this.write(() => {
+      const report = storeReport()
+      this.tasks.settle(task.childId)
+      // The parent's own result now waits until it has read this one.
+      const own = this.tasks.of(task.parentSessionId)
+      if (own) {
+        this.tasks.handOver({ ...own, messageId: report.id, handedAt: Date.now() })
+      }
+      return report
+    })
+  }
 
   links(): SessionParentLinks {
     this.cached ??= {
@@ -63,11 +115,17 @@ export class SessionParentStore {
   }
 
   unlink(sessionId: string): void {
-    this.write(() => this.deleteLink(sessionId))
+    this.write(() => {
+      this.deleteLink(sessionId)
+      this.tasks.settle(sessionId)
+    })
   }
 
   unlinkPane(paneKey: string): void {
-    this.write(() => this.deletePending(paneKey))
+    this.write(() => {
+      this.deletePending(paneKey)
+      this.tasks.settle(paneKey)
+    })
   }
 
   /** The pane's agent now has an ID. An older conversation resumed there keeps its own parent. */
@@ -79,6 +137,7 @@ export class SessionParentStore {
     }
     this.write(() => {
       this.deletePending(paneKey)
+      this.tasks.rename(paneKey, sessionId)
       if (!parentOf.has(sessionId) && !wouldCreateSessionParentCycle(sessionId, parent, parentOf)) {
         this.upsertLink(sessionId, parent)
       }
@@ -98,6 +157,7 @@ export class SessionParentStore {
         this.upsertLink(nextSessionId, parent)
       }
       this.moveChildren(sessionId, nextSessionId)
+      this.tasks.rename(sessionId, nextSessionId)
     })
     return true
   }
@@ -110,6 +170,7 @@ export class SessionParentStore {
     const [grandparent] = sessionAncestors(sessionId, this.links().parentOf)
     this.write(() => {
       this.deleteLink(sessionId)
+      this.tasks.forgetParent(sessionId)
       if (grandparent !== undefined) {
         this.moveChildren(sessionId, grandparent)
         return
@@ -168,16 +229,18 @@ export class SessionParentStore {
     return new Map(rows.map((row) => [row.child, row.parent_session_id]))
   }
 
-  private write(run: () => void): void {
+  private write<T>(run: () => T): T {
     this.db.exec('SAVEPOINT session_parents_write')
     try {
-      run()
+      const result = run()
       this.db.exec('RELEASE session_parents_write')
+      return result
     } catch (error) {
       this.db.exec('ROLLBACK TO session_parents_write; RELEASE session_parents_write')
       throw error
     } finally {
       this.cached = null
+      this.tasks.invalidate()
     }
   }
 }

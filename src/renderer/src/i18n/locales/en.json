@@ -27265,6 +27265,24 @@
         "linkedParent": "Child of {{name}}, in {{workspace}}",
         "openParent": "Go to Parent Session"
       },
+      "passOn": {
+        "toParent": "Send to Parent…",
+        "toChild": "Send to Child…",
+        "hostTooOld": "Update Orca on this workspace's host to send messages between sessions.",
+        "parentTitle": "Send to Parent Session",
+        "childTitle": "Send to Child Session",
+        "parentDescription": "From {{name}}. The parent starts on it once it is free.",
+        "childDescription": "From {{name}}. The child starts on it once it is free and reports back when done.",
+        "child": "Child session",
+        "choose": "Choose a child session",
+        "all": "All child sessions",
+        "message": "Message",
+        "cancel": "Cancel",
+        "send": "Send",
+        "sent": "Message sent",
+        "held": "Message queued. A session that can't take it right now gets it later.",
+        "failed": "Couldn't send the message."
+      },
       "agentRowMenu": {
         "open": "Open",
         "copyId": "Copy ID"

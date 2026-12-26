@@ -13,6 +13,8 @@ export type CliParentSession = {
   sessionId: string
   /** The parent's workspace while it is open. */
   worktreeId?: string
+  /** `--parent self`: the calling agent hands the work over, so it is told the result. */
+  isCaller: boolean
 }
 
 /** The session `--parent` names; `self` is the one this command runs in. */
@@ -26,7 +28,11 @@ export async function readCliParentSession(
   const given = getRequiredStringFlag(flags, 'parent')
   const id = given === 'self' ? await callerSessionId(client) : normalizeAgentReference(given)
   const { result } = await client.call<AgentShowResult>('agent.show', { id })
-  return { sessionId: result.orcaSessionId, worktreeId: result.places[0]?.worktreeId }
+  return {
+    sessionId: result.orcaSessionId,
+    worktreeId: result.places[0]?.worktreeId,
+    isCaller: given === 'self'
+  }
 }
 
 async function callerSessionId(client: RuntimeClient): Promise<string> {

@@ -8,8 +8,10 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { PassOnMenuItems } from '../pass-on/PassOnMenuItems'
 
 export function ThreadMenu({
+  paneKey,
   disabled,
   children,
   done,
@@ -17,6 +19,7 @@ export function ThreadMenu({
   onToggle,
   onDelete
 }: {
+  paneKey: string
   disabled?: boolean
   children: ReactNode
   done: boolean
@@ -32,6 +35,7 @@ export function ThreadMenu({
         <div>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <PassOnMenuItems paneKey={paneKey} menuKind="context" />
         {onToggle && (
           <>
             <ContextMenuItem onSelect={onToggle}>

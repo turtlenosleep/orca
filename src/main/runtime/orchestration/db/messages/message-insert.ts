@@ -148,6 +148,7 @@ export class MessageStore extends OrchestrationStore {
       }
       // A handoff to another chat is remembered with the mail, so the sender's island can show its work.
       delegated = recordWorkerDockDelegation(this.orchestration, { ...msg, type }, id)
+      this.orchestration.sessionParents.mailStored({ ...msg, type }, id)
       if (handoff) {
         this.db.exec(`RELEASE ${HANDOFF_INSERT_SAVEPOINT}`)
       }

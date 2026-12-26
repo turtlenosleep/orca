@@ -15,12 +15,13 @@ export const ORCHESTRATION_SEND_COMMAND_SPEC: CommandSpec = {
     summary: 'Ask, hand off or escalate to another agent (wakes it)'
   },
   usage:
-    'orca orchestration send --subject <text> [--to <run:id|dispatch:id|bot:name|legacy_handle>] [--interrupt | --delivery <queue|immediate>] [--for <message_id>] [--chat <id|new> | --item <n> [--file <path>]...] [--on <server> | --on-client <computer>] [--run <run_id>] [--from <handle>] [--body <text> | --body-file <path|->] [--type <type>] [--priority <level>] [--thread-id <id>] [--payload <json>] [--task-id <id>] [--dispatch-id <id>] [--outcome <succeeded|failed>] [--files-modified <csv>] [--report-path <path>] [--phase <text>] [--retry-request <id>] [--json]',
+    'orca orchestration send --subject <text> [--to <run:id|dispatch:id|bot:name|parent|children|child:id|legacy_handle>] [--interrupt | --delivery <queue|immediate>] [--for <message_id>] [--chat <id|new> | --item <n> [--file <path>]...] [--on <server> | --on-client <computer>] [--run <run_id>] [--from <handle>] [--body <text> | --body-file <path|->] [--type <type>] [--priority <level>] [--thread-id <id>] [--payload <json>] [--task-id <id>] [--dispatch-id <id>] [--outcome <succeeded|failed>] [--files-modified <csv>] [--report-path <path>] [--phase <text>] [--retry-request <id>] [--json]',
   allowedFlags: [...GLOBAL_FLAGS, ...ORCHESTRATION_SEND_FLAGS],
   identityFlagRoles: { from: 'caller' },
   repeatableFlags: ['file'],
   notes: [
     ORCHESTRATION_STATUS_RULE,
+    '--to parent mails the session this one is nested under, --to child:<orca_session_id> one nested under it and --to children all of those, chats and terminal agents alike. When a child finishes work its parent mailed it, Orca mails the parent its last reply, so the child sends no report of its own.',
     'To answer a worker question, use orchestration reply --id <msg_id> --body <text> with the same Orca CLI executable.',
     'Group addresses (@all, @idle, @codex, ...) reach the live Dispatches of your own Run; a sender in no Run must use run:<id> or dispatch:<id>. @worktree:<id> names one workspace.',
     'Run groups exclude their owning coordinator; send to run:<id> to raise something with yours. Nested coordinators receive group mail in their child Run mailbox; @worktree:<id> includes workspace coordinators. On Windows PowerShell, quote group addresses such as --to "@all" or --to "@worktree:<id>".',

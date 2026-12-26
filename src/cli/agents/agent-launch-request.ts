@@ -51,6 +51,7 @@ export type CliAgentLaunch = {
   operationId?: string
   surface?: AgentLaunchSurface
   parentSessionId?: string
+  parentAwaitsResult?: true
 }
 
 function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {

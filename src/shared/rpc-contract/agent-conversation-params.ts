@@ -38,6 +38,15 @@ export const AgentSendParams = lazyZodSchema(() =>
   })
 )
 
+/** Session IDs of `id`'s open parent, or of its open children. */
+export const AgentPassOnParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID'),
+    to: z.array(z.string().min(1).max(512)).min(1).max(100),
+    text: requiredString('Missing message text')
+  })
+)
+
 export const AgentWaitParams = lazyZodSchema(() =>
   z.object({
     requestId: z

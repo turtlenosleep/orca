@@ -167,7 +167,13 @@ export const threadMenu = defineFixture({
   },
   render: () => (
     <div className="h-48 bg-worktree-sidebar p-2">
-      <ThreadMenu done={false} action="Move to Done" onToggle={() => {}} onDelete={() => {}}>
+      <ThreadMenu
+        paneKey="fixture"
+        done={false}
+        action="Move to Done"
+        onToggle={() => {}}
+        onDelete={() => {}}
+      >
         {sampleRow(first)}
       </ThreadMenu>
     </div>

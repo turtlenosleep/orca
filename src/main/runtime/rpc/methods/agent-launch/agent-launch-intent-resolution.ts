@@ -101,6 +101,7 @@ export async function resolveUnlaunchedIntent(
   intent: ResolvedAgentLaunchIntent
   decidedMode: AgentLaunchModeReceipt
   parentSessionId?: string
+  parentAwaitsResult?: boolean
 }> {
   // Before any workspace exists; a reused terminal already runs its agent, so only new launches refuse.
   if (!params.reuseTerminal) {
@@ -130,5 +131,10 @@ export async function resolveUnlaunchedIntent(
         )
       : preflight
   assertTerminalLaunchAdmissible(intent, decidedMode.mode)
-  return { intent, decidedMode, ...(parentSessionId ? { parentSessionId } : {}) }
+  return {
+    intent,
+    decidedMode,
+    ...(parentSessionId ? { parentSessionId } : {}),
+    parentAwaitsResult: params.parentAwaitsResult === true && Boolean(params.prompt)
+  }
 }

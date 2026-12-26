@@ -11,7 +11,8 @@ type Link = { undo: () => void } | { failure: string }
 /** Nests one launch's session once its surface exists, and takes the link back if the launch fails. */
 export function nestLaunchedSession(
   runtime: OrcaRuntimeService,
-  parentSessionId: string | undefined
+  parentSessionId: string | undefined,
+  owesResult: boolean
 ): {
   published(outcome: AgentLaunchOutcome): void
   settled(launch: Promise<AgentLaunchResult>): Promise<AgentLaunchResult>
@@ -20,7 +21,7 @@ export function nestLaunchedSession(
   return {
     published(outcome) {
       if (parentSessionId !== undefined) {
-        linking = link(runtime, outcome, parentSessionId)
+        linking = link(runtime, outcome, parentSessionId, owesResult)
       }
     },
     async settled(launch) {
@@ -45,10 +46,13 @@ export function nestLaunchedSession(
 async function link(
   runtime: OrcaRuntimeService,
   outcome: AgentLaunchOutcome,
-  parentSessionId: string
+  parentSessionId: string,
+  owesResult: boolean
 ): Promise<Link> {
   try {
-    return { undo: await sessionParentsOf(runtime).linkLaunched(outcome, parentSessionId) }
+    return {
+      undo: await sessionParentsOf(runtime).linkLaunched(outcome, parentSessionId, owesResult)
+    }
   } catch (error) {
     // The agent is already running; losing its place in the list must not stop it.
     console.warn('[session-parents] a launched session was not nested', error)

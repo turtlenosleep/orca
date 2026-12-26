@@ -2,27 +2,17 @@ import React from 'react'
 import { ArrowUpRight, CornerLeftUp } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { useAgentRowConversationName } from '@/components/dashboard/rows/use-agent-row-conversation-name'
 import { useTranslate } from '@/i18n/use-translate'
-import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { cn } from '@/lib/class-names'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
 import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
-import { getAgentRowPrimaryText } from '../../../../../../shared/agent-status/presentation/agent-row-primary-text'
+import { useSessionName } from './use-session-name'
 import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'
 import { isAgentRowUnvisited } from './worktree-card-agent-ack-inputs'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
-
-function useSessionName(row: DashboardAgentRow): string {
-  const t = useTranslate()
-  const name = useAgentRowConversationName(row)
-  return (
-    name || getAgentRowPrimaryText(row.entry) || agentStateLabel(agentRowDisplayDotState(row), t)
-  )
-}
 
 function useSessionWorkspaceName(paneKey: string): string {
   const worktreeId = useAgentPresentation(`row\0${paneKey}`, (rows) => rows.rowWorktree(paneKey))

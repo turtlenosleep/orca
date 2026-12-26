@@ -27180,6 +27180,24 @@
         "linkedParent": "上層是 {{name}}，位於 {{workspace}}",
         "openParent": "前往父層"
       },
+      "passOn": {
+        "toParent": "傳給父層…",
+        "toChild": "傳給子層…",
+        "hostTooOld": "請先更新此工作區所在主機上的 Orca，才能在 Session 之間傳訊息。",
+        "parentTitle": "傳給父層 Session",
+        "childTitle": "傳給子層 Session",
+        "parentDescription": "來自 {{name}}。父層有空時就會處理。",
+        "childDescription": "來自 {{name}}。子層有空時就會處理，完成後會回報。",
+        "child": "子 Session",
+        "choose": "選擇子 Session",
+        "all": "全部子 Session",
+        "message": "訊息",
+        "cancel": "取消",
+        "send": "傳送",
+        "sent": "已傳送訊息",
+        "held": "訊息已排入佇列。目前無法接收的 Session 稍後會收到。",
+        "failed": "無法傳送訊息。"
+      },
       "agentRowMenu": {
         "open": "開啟",
         "copyId": "複製 ID"

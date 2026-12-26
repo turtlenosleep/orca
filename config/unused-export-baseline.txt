@@ -176,7 +176,6 @@ runtime-status-owner.ts retainRuntimeStatusesForView
 schedule-driver.ts REQUIRED_SCHEDULES
 schedule-driver.ts interruptionSchedules
 schedule-driver.ts siblingSchedules
-send-delivery-hold.ts sendDeliveryHoldWarning
 session-host-partitions.ts withRequiredWorkspaceSessionMaps
 session-scanner-antigravity-metadata.ts antigravityWorkspacePath
 session-workers-method.ts workerResultSummary

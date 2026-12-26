@@ -17,6 +17,7 @@ const WorktreeVisibilityDialog = lazyWithRetry(
 const ForgetSshWorkspaceDialog = lazyWithRetry(
   () => import('./workspace-actions/deletion/ForgetSshWorkspaceDialog')
 )
+const PassOnSessionDialog = lazyWithRetry(() => import('./pass-on/PassOnSessionDialog'))
 const WslDriveUncConversionDialog = lazyWithRetry(
   () => import('../wsl-drive-project/WslDriveUncConversionDialog')
 )
@@ -31,6 +32,7 @@ export function SidebarModalHost(): React.JSX.Element {
       {activeModal === 'confirm-sleep-twin' ? <SleepTwinWorkspaceDialog /> : null}
       {activeModal === 'worktree-visibility' ? <WorktreeVisibilityDialog /> : null}
       {activeModal === 'forget-ssh-workspace' ? <ForgetSshWorkspaceDialog /> : null}
+      {activeModal === 'pass-on-session' ? <PassOnSessionDialog /> : null}
       {activeModal === 'wsl-drive-unc-convert' ? <WslDriveUncConversionDialog /> : null}
     </React.Suspense>
   )

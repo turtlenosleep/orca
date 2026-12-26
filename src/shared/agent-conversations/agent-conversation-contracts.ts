@@ -41,7 +41,12 @@ export type AgentShowResult = {
   kind: AgentConversationKind
   /** Open places, each with the same title and last reply as its `list` row. */
   places: AgentConversationRow[]
+  /** Session IDs of the open sessions nested around this one; absent from older hosts. */
+  relatives?: { parent?: string; children: string[] }
 }
+
+/** `held` counts the mails that wait because their reader can't take one right now. */
+export type AgentPassOnResult = { sent: number; held: number }
 
 export type AgentReadTool = { name: string; state?: string }
 

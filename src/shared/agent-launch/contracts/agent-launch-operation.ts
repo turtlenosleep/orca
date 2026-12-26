@@ -26,6 +26,7 @@ export type AgentLaunchFingerprintInput = {
   surface?: string
   /** In: the same launch under another parent is another request. */
   parentSessionId?: string
+  parentAwaitsResult?: boolean
   /** Exclude launchSource, placement and presentation: they change attribution/view, not execution. Replays truthfully retain the first launch's attribution. */
 }
 
@@ -55,7 +56,8 @@ export function computeAgentLaunchFingerprint(input: AgentLaunchFingerprintInput
     paneKey: input.paneKey,
     sessionId: input.sessionId,
     surface: input.surface,
-    parentSessionId: input.parentSessionId
+    parentSessionId: input.parentSessionId,
+    parentAwaitsResult: input.parentAwaitsResult
   })
 }
 

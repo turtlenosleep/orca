@@ -381,6 +381,7 @@ export default function SidebarThreads({
             return editable ? (
               <ThreadMenu
                 key={record.key}
+                paneKey={thread.paneKey}
                 done={done}
                 action={action}
                 onToggle={canToggle ? toggleDone : undefined}

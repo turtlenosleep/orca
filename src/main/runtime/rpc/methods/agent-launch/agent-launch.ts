@@ -57,13 +57,18 @@ import { activeAgentLaunchesFor } from './agent-launch-active'
 import { nestLaunchedSession } from '../../../session-parents/launched-session-nesting'
 
 async function runAgentLaunch(
-  { intent, decidedMode, parentSessionId }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
+  {
+    intent,
+    decidedMode,
+    parentSessionId,
+    parentAwaitsResult = false
+  }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
   context: HostLaunchContext,
   view: AgentLaunchView,
   replaySafe?: ReplaySafeLaunch
 ): Promise<AgentLaunchResult> {
   const callerNavigationId = agentLaunchCallerNavigationId(context)
-  const nesting = nestLaunchedSession(context.runtime, parentSessionId)
+  const nesting = nestLaunchedSession(context.runtime, parentSessionId, parentAwaitsResult)
   const launching = executeAgentLaunch({
     runtime: context.runtime,
     intent,

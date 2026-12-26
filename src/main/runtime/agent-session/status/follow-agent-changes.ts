@@ -4,6 +4,7 @@ import {
 } from '../../../bots/core/bot-change-notices'
 import { isOwnerWorkPane } from '../../../bots/team-share/work-person'
 import { forgetPairedReads } from '../../../bots/work/bot-paired-handed-agents'
+import { ChildTaskReports } from '../../session-parents/child-task-reports'
 import { publishTerminalAgentAttention } from '../../client/events/terminal-agent-attention-events'
 import type { RuntimeParts } from '../../parts/runtime-part-list'
 import { watchMovedWorkerResumeSessions } from '../../rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture'
@@ -58,11 +59,16 @@ export function followAgentChanges(parts: RuntimeParts): void {
 /** Windows and paired desktops re-read which session is nested under which when a link or its pane changes. */
 function followNestedSessions({ agents, events, host, window }: RuntimeParts): void {
   const { sessionParents } = agents.agentProjections
+  const reports = new ChildTaskReports(host.service)
   sessionParents.onChanged = () => {
     window.notifier?.sessionParentsChanged?.()
     events.emitClientEvent({ type: 'agentOrchestrationChanged' })
+    reports.changed()
   }
-  host.inputs.subscribeAgentStatusRowChanges?.((paneKey) => sessionParents.paneChanged(paneKey))
+  host.inputs.subscribeAgentStatusRowChanges?.((paneKey) => {
+    sessionParents.paneChanged(paneKey)
+    reports.changed()
+  })
 }
 
 /** A statusless Kimi's turn end reaches no title or OSC 7501 edge, so its hook offers the mail. */

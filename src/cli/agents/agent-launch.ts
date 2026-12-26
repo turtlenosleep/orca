@@ -56,7 +56,13 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
     }
     const result = await callAgentLaunch(
       client,
-      parent ? { ...launch, parentSessionId: parent.sessionId } : launch,
+      parent
+        ? {
+            ...launch,
+            parentSessionId: parent.sessionId,
+            ...(parent.isCaller && launch.prompt ? { parentAwaitsResult: true } : {})
+          }
+        : launch,
       {
         target: { kind: 'existing', worktree },
         presentation: flags.get('focus') === true ? 'focused' : 'background'

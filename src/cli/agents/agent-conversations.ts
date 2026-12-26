@@ -147,7 +147,19 @@ function formatAgentShow(result: AgentShowResult): string {
   if (result.places.length === 0) {
     return `Agent ${id} (${result.kind}) isn't open in any workspace right now.`
   }
-  return result.places.map(formatAgentRow).join('\n\n')
+  const { parent, children = [] } = result.relatives ?? {}
+  return [
+    ...result.places.map(formatAgentRow),
+    ...(parent ? [`Parent session: ${ORCA_SESSION_ADDRESS_PREFIX}${parent}`] : []),
+    ...(children.length > 0
+      ? [
+          [
+            'Child sessions:',
+            ...children.map((id) => `  ${ORCA_SESSION_ADDRESS_PREFIX}${id}`)
+          ].join('\n')
+        ]
+      : [])
+  ].join('\n\n')
 }
 
 function formatTool(tool: AgentReadTool): string {

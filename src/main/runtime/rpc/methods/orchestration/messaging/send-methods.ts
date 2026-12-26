@@ -16,6 +16,7 @@ import {
 import { replayAcceptedSend } from './send-replay'
 import { sendRemoteMessage } from '../../../../orchestration/legacy-remote/send-remote'
 import { withPeerMailSend } from './peer-mail-send'
+import { withRelativeMail } from './send-to-relatives'
 import { routeBotMail } from './bot-chat-address'
 import { prepareSessionRecipient } from './session-recipient'
 import { sendRecipientRefusal } from './legacy-attachment-recipient-refusal'
@@ -54,7 +55,7 @@ export const ORCHESTRATION_SEND_METHODS = [
     share: 'not-shared',
     params: SendParams,
     replay: replayAcceptedSend,
-    handler: withPeerMailSend(async (params, context) => {
+    handler: withRelativeMail(withPeerMailSend, async (params, context) => {
       const {
         runtime,
         revalidateLegacyCoordinator,

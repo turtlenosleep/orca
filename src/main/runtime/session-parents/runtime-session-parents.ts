@@ -13,8 +13,13 @@ import {
   readAgentSessionRecordStore
 } from '../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
+import { currentRunCoordinatorOrcaSessionId } from '../orchestration/db/runs/run-coordinator-orca-session'
 import { orchestrationDbClassLoading } from '../orchestration/db/orchestration-db-class'
 import type { SessionParentStore } from '../orchestration/db/session-parents/session-parent-store'
+import { resolveOrchestrationParty } from '../orchestration/addressing/orchestration-party'
+import { createChatOrcaSessionIdResolver } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { structuredAgentSessionIdFromTabId } from '../../../shared/agent-session/view/structured-agent-session-tab-id'
+import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import type { OrcaRuntimeService } from '../orca-runtime'
 
 export type SessionParentsHost = Pick<
@@ -22,6 +27,7 @@ export type SessionParentsHost = Pick<
   | 'openedOrchestrationDb'
   | 'getExistingOrchestrationDbForReceipts'
   | 'getOrchestrationDbForReceipts'
+  | 'getLiveTerminalPaneKey'
 >
 
 type NamedTerminalAgent = { id: string; agent: string | undefined; ended: boolean }
@@ -58,8 +64,55 @@ export class RuntimeSessionParents {
     return this.published[paneKey]
   }
 
+  /** The saved links and owed results; null while no session was ever nested here. */
+  store(): SessionParentStore | null {
+    return this.openStore()
+  }
+
+  /** Every open pane showing the session: its chat, or each terminal its agent runs in. */
+  panesOf(sessionId: string): string[] {
+    const terminals = [...(this.agents ??= readTerminalAgents())].flatMap(([paneKey, { id }]) =>
+      id === sessionId ? [paneKey] : []
+    )
+    return terminals.length > 0
+      ? terminals
+      : [createCanonicalSessionPaneResolver(readAgentSessionRecordStore())(sessionId)]
+  }
+
+  sessionOfPane(paneKey: string): string | undefined {
+    const chat = structuredAgentSessionIdFromTabId(parsePaneKey(paneKey)?.tabId ?? paneKey)
+    return chat ? createChatOrcaSessionIdResolver()(chat) : terminalAgentOf(paneKey)?.id
+  }
+
+  /** The session a mail address reaches now; undefined for a party that is no session. */
+  readonly sessionOfAddress = (address: string, paneKey?: string): string | undefined => {
+    try {
+      const db = this.host.openedOrchestrationDb()
+      const run = address.startsWith('run:') ? db?.runs.getRun(address.slice(4)) : undefined
+      const party = run
+        ? {
+            orcaSessionId: currentRunCoordinatorOrcaSessionId(run),
+            terminalHandle: run.coordinator_handle,
+            paneKey: run.coordinator_pane_key
+          }
+        : resolveOrchestrationParty(address, db)
+      const pane =
+        paneKey ??
+        party.paneKey ??
+        (party.terminalHandle && this.host.getLiveTerminalPaneKey(party.terminalHandle))
+      return party.orcaSessionId ?? (pane ? this.sessionOfPane(pane) : undefined)
+    } catch {
+      // A party this host can no longer resolve is nobody's parent or child.
+      return undefined
+    }
+  }
+
   /** Records a launched session's parent; the returned undo is for a launch that then failed. */
-  async linkLaunched(outcome: AgentLaunchOutcome, parentSessionId: string): Promise<() => void> {
+  async linkLaunched(
+    outcome: AgentLaunchOutcome,
+    parentSessionId: string,
+    owesResult = false
+  ): Promise<() => void> {
     await orchestrationDbClassLoading()
     const store = this.host.getOrchestrationDbForReceipts().sessionParents
     if (outcome.kind === 'terminal' && !outcome.paneKey) {
@@ -74,6 +127,10 @@ export class RuntimeSessionParents {
       }
     } else if (paneKey) {
       store.linkPane(paneKey, parentSessionId)
+    }
+    const childId = sessionId ?? paneKey
+    if (owesResult && childId) {
+      store.tasks.handOver({ childId, parentSessionId, messageId: null, handedAt: Date.now() })
     }
     this.onChanged()
     return () => {
@@ -179,7 +236,11 @@ export class RuntimeSessionParents {
   }
 
   private openStore(): SessionParentStore | null {
-    return this.openDb()?.sessionParents ?? null
+    const store = this.openDb()?.sessionParents ?? null
+    if (store) {
+      store.sessionOfAddress = this.sessionOfAddress
+    }
+    return store
   }
 
   private openDb(): OrchestrationDb | null {

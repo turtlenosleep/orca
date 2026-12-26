@@ -44,4 +44,37 @@ describe('SessionParentStore', () => {
     expect(parentOf()).toEqual({ child: 'root', grandchild: 'child' })
     expect(pendingByPane()).toEqual({})
   })
+
+  it("keeps a result owed for a parent's mail through /clear, and drops it with the parent", () => {
+    const handles: Record<string, string> = {
+      term_root: 'root',
+      'orca_session_id:child': 'child'
+    }
+    db.sessionParents.sessionOfAddress = (address) => handles[address]
+    const owed = () =>
+      db.sessionParents.tasks
+        .list()
+        .map(({ childId, parentSessionId, messageId }) => ({ childId, parentSessionId, messageId }))
+
+    db.messages.insertMessage({
+      from: 'orca_session_id:child',
+      to: 'term_root',
+      subject: 'up'
+    })
+    expect(owed()).toEqual([])
+    const work = db.messages.insertMessage({
+      from: 'term_root',
+      to: 'run:run_child',
+      addressedSession: 'child',
+      subject: 'down'
+    })
+    db.sessionParents.continueAs('child', 'cleared')
+    db.sessionParents.continueAs('root', 'root-cleared')
+    expect(owed()).toEqual([
+      { childId: 'cleared', parentSessionId: 'root-cleared', messageId: work.id }
+    ])
+
+    db.sessionParents.forget('root-cleared')
+    expect(owed()).toEqual([])
+  })
 })

@@ -1,6 +1,7 @@
 import { defineMethod } from '../../core'
 import {
   AgentListParams,
+  AgentPassOnParams,
   AgentReadParams,
   AgentSendParams,
   AgentShowParams,
@@ -21,6 +22,9 @@ import { resolveAgentConversation } from '../../../agent-conversations/agent-con
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
+
+import { passOnToRelatives } from '../../../session-parents/relative-mail'
+import { sessionRelatives } from '../../../session-parents/session-relatives'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
@@ -51,9 +55,17 @@ export const AGENT_CONVERSATION_METHODS = [
       return {
         orcaSessionId: resolved.orcaSessionId,
         kind: resolved.kind,
-        places: await agentConversationPlaces(runtime, resolved)
+        places: await agentConversationPlaces(runtime, resolved),
+        relatives: sessionRelatives(runtime, resolved.orcaSessionId)
       }
     }
+  }),
+  defineMethod({
+    name: 'agent.passOn',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: AgentPassOnParams,
+    handler: async (params, { runtime }) => passOnToRelatives(runtime, params)
   }),
   defineMethod({
     name: 'agent.read',
