@@ -2,6 +2,7 @@ import type {
   AgentLaunchOutcome,
   AgentLaunchResult
 } from '../../../shared/agent-launch/contracts/agent-launch-intent'
+import { errorMessage } from '../../../shared/errors/error-message'
 import type { OrcaRuntimeService } from '../orca-runtime'
 import { sessionParentsOf } from './runtime-session-parents'
 
@@ -51,9 +52,8 @@ async function link(
   } catch (error) {
     // The agent is already running; losing its place in the list must not stop it.
     console.warn('[session-parents] a launched session was not nested', error)
-    const reason = error instanceof Error ? error.message : String(error)
     return {
-      failure: `The session started, but Orca could not nest it under its parent: ${reason}`
+      failure: `The session started, but Orca could not nest it under its parent: ${errorMessage(error)}`
     }
   }
 }
