@@ -41,6 +41,9 @@ import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/chat/a
 import { acpAutoVersionFallbackAllowed } from '../../../agent-acp/acp-launch-registry'
 import type { StructuredAgentSessionStatusSink } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-status-ownership'
 import { wslMovedChatFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-drive-refresh'
+import { managerBrief } from '../../session-parents/manager/manager-brief'
+import { withManagerBrief } from '../../session-parents/manager/manager-turn-context'
+import { resolveManagerMaxRunningChildren } from '../../../../shared/session-hierarchy/session-manager'
 import { workspaceRecordGone } from '../../workspaces/catalog/workspace-record-gone'
 
 type StructuredHostDeps = Exclude<
@@ -147,6 +150,10 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         logger
       )
     )
+    const botDeps = context.botStructuredSessionHostDeps(
+      () => context.requireStore(),
+      botStructuredSessionWiring
+    )
     return {
       legacySessionTabIds: context.legacySessionTabIds,
       teammateHomeBots: context.teammateHomeBots,
@@ -154,10 +161,16 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(
-        () => context.requireStore(),
-        botStructuredSessionWiring
-      ),
+      ...botDeps,
+      turnContext: withManagerBrief(botDeps.turnContext, {
+        db: () => context.getExistingOrchestrationDb(),
+        brief: () =>
+          managerBrief(
+            resolveManagerMaxRunningChildren(
+              context.requireStore().getSettings().managerMaxRunningChildren
+            )
+          )
+      }),
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       isWorkspaceGone: (workspaceId, hostId) =>

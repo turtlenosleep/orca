@@ -8,6 +8,7 @@ import { cn } from '@/lib/class-names'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
 import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
+import { SessionManagerMark } from '../../session-role/SessionManagerMark'
 import { useSessionName } from './use-session-name'
 import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'
 import { isAgentRowUnvisited } from './worktree-card-agent-ack-inputs'
@@ -107,6 +108,7 @@ function LinkedSessionButton({
         </span>
         {workspace && ` · ${workspace}`}
       </span>
+      <SessionManagerMark paneKey={row.paneKey} />
       <ArrowUpRight className="size-3 shrink-0" aria-hidden />
     </button>
   )

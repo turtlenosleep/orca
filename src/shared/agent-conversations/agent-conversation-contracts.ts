@@ -2,6 +2,7 @@ import type {
   AgentStatusState,
   AgentWorkingMode
 } from '../agent-status/contracts/agent-status-types'
+import type { SessionRole, SessionRoleRow } from '../session-hierarchy/session-manager'
 import type { RuntimeListingHostScope } from '../execution-host/runtime-listing-host-scope'
 
 export type AgentConversationKind = 'chat' | 'terminal'
@@ -47,6 +48,9 @@ export type AgentShowResult = {
 
 /** `held` counts the mails that wait because their reader can't take one right now. */
 export type AgentPassOnResult = { sent: number; held: number }
+
+export type AgentSetRoleResult = { orcaSessionId: string; role: SessionRole | null }
+export type AgentListRolesResult = { roles: SessionRoleRow[] }
 
 export type AgentReadTool = { name: string; state?: string }
 

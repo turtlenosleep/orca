@@ -90,6 +90,9 @@ export const AGENT_LAUNCH_PARENT_RUNTIME_CAPABILITY = 'agent.launch.parent.v1' a
 // Host-advertised: mail between nested sessions (`agent.passOn`, `--to parent`) and results mailed to a waiting parent.
 export const SESSION_RELATIVES_RUNTIME_CAPABILITY = 'agent.relatives.v1' as const
 
+// Host-advertised: keeps a session's manager role (`agent.setRole`) and limits what a manager starts.
+export const SESSION_ROLES_RUNTIME_CAPABILITY = 'agent.roles.v1' as const
+
 export const AGENT_LAUNCH_RUNTIME_CAPABILITIES = [
   AGENT_LAUNCH_CHAT_OPTIONS_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SETTINGS_CAPABILITY,
@@ -113,5 +116,6 @@ export const AGENT_LAUNCH_RUNTIME_CAPABILITIES = [
   AGENT_LAUNCH_SETUP_TRUST_MISMATCH_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_DRAFT_PROMPT_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PARENT_RUNTIME_CAPABILITY,
-  SESSION_RELATIVES_RUNTIME_CAPABILITY
+  SESSION_RELATIVES_RUNTIME_CAPABILITY,
+  SESSION_ROLES_RUNTIME_CAPABILITY
 ] as const

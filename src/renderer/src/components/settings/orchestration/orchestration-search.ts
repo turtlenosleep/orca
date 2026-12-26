@@ -7,6 +7,11 @@ import {
   getNestedWorkerDepthTitle
 } from './nested-worker-depth-copy'
 import {
+  getManagerChildrenDescription,
+  getManagerChildrenSearchKeywords,
+  getManagerChildrenTitle
+} from './manager-children-copy'
+import {
   getWorkerAutoReleaseDescription,
   getWorkerAutoReleaseSearchKeywords,
   getWorkerAutoReleaseTitle
@@ -22,10 +27,12 @@ type OrchestrationPaneSearchOptions = {
 }
 
 const NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID = 'nested-worker-depth'
+const MANAGER_CHILDREN_SEARCH_ENTRY_ID = 'manager-children'
 const WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID = 'worker-auto-release'
 const COORDINATOR_APPROVALS_SEARCH_ENTRY_ID = 'coordinator-approvals'
 const LOCAL_RUNTIME_SEARCH_ENTRY_IDS: ReadonlySet<string | undefined> = new Set([
   NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID,
+  MANAGER_CHILDREN_SEARCH_ENTRY_ID,
   WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID,
   COORDINATOR_APPROVALS_SEARCH_ENTRY_ID
 ])
@@ -63,6 +70,12 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
     title: getNestedWorkerDepthTitle(),
     description: getNestedWorkerDepthDescription(),
     keywords: getNestedWorkerDepthSearchKeywords()
+  },
+  {
+    id: MANAGER_CHILDREN_SEARCH_ENTRY_ID,
+    title: getManagerChildrenTitle(),
+    description: getManagerChildrenDescription(),
+    keywords: getManagerChildrenSearchKeywords()
   },
   {
     id: WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID,

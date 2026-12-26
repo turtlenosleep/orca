@@ -17,6 +17,7 @@ import { HOST_SETTINGS_WRITABLE_WHEN_REPORTED } from './host-setting-write-compa
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { PromptSuggestionPredictorSchema } from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
+import { MANAGER_MAX_RUNNING_CHILDREN_DEFAULT } from '../session-hierarchy/session-manager'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
   DEFAULT_TERMINAL_THEME_LIGHT,
@@ -202,6 +203,10 @@ const HOST_OWNED_SETTINGS = {
   artifactSharingEnabled: hostSwitch(false),
   agentSkillSharingEnabled: hostSwitch(false),
   nestedWorkerMaxDepth: hostSetting(() => z.number().int().min(1), NESTED_WORKER_MAX_DEPTH_DEFAULT),
+  managerMaxRunningChildren: hostSetting(
+    () => z.number().int().min(1),
+    MANAGER_MAX_RUNNING_CHILDREN_DEFAULT
+  ),
   orchestrationWorkerAutoReleaseEnabled: hostSwitch(true),
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: hostSwitch(false),
@@ -255,6 +260,7 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'artifactSharingEnabled',
   'agentSkillSharingEnabled',
   'nestedWorkerMaxDepth',
+  'managerMaxRunningChildren',
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.
   'orchestrationCoordinatorApprovalsEnabled'

@@ -43,6 +43,7 @@ const before = {
   terminalScopeHistoryByWorktree: true,
   artifactSharingEnabled: false,
   agentSkillSharingEnabled: false,
+  managerMaxRunningChildren: 4,
   nestedWorkerMaxDepth: 4,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false
@@ -52,6 +53,7 @@ const after = {
   terminalScopeHistoryByWorktree: false,
   artifactSharingEnabled: true,
   agentSkillSharingEnabled: true,
+  managerMaxRunningChildren: 9,
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true

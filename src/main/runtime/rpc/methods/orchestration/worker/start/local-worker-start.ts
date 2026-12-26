@@ -177,6 +177,7 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<u
       resolvedWorktree,
       mode,
       parentPermission: args.parentPermission,
+      edits: args.declared.edits,
       agent,
       launch,
       effects,

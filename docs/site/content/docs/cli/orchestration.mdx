@@ -113,6 +113,24 @@ orca orchestration approve --dispatch <dispatchId> --prompt <approvalId> --reaso
 
 Do not leave completed worker terminals open just to re-read output — use `worker-read` after `worker-release`. Do not substitute a broad `terminal close` when release returns `release_pending` or `release_unknown`; follow the receipt's recovery action.
 
+## Child sessions and managers
+
+A worker started with `--worktree current --keep-open` is a child session: it sits under your session in the sidebar, stays open after it reports, and keeps its place across restarts. Ask your agent for a "sub session" or "child session" and it starts one.
+
+To let one session run a larger job, right-click it in the sidebar and choose **Make Manager** (or tell its agent to run `orca agent role set manager`). A manager answers simple questions itself. For real work it splits the job into tasks, starts a child session for each, checks what they report, sends back what falls short, and gives you one summary. The child sessions stay open until you close them.
+
+```bash
+orca orchestration worker-start --worktree current --agent claude --edits src/api,docs/api.md --spec "Add the export endpoint"
+orca orchestration worker-start --worktree current --agent claude --edits none --spec "Review the export endpoint"
+```
+
+Orca enforces two limits on what a manager starts:
+
+- **Files.** Each start in a shared workspace declares with `--edits` what the task may change. A start whose paths overlap those of a child session still running there is refused, so tasks on the same files take turns. Orca checks what is declared, not what the agent then edits.
+- **Number.** At most 4 child sessions run at once. Change it in **Settings → Orchestration**.
+
+The role survives a restart, `/clear` and compaction. A chat is given the manager's rules again whenever it may have lost them. A terminal agent gets them as a message, and again after `/clear` or a compaction it reports to Orca (Claude Code does), so a chat keeps them more reliably.
+
 ## Federated workers (optional)
 
 For a new worktree in another project or on a named machine, run `orca host list --json` (only `kind: environment` rows are paired servers; ask if a user-supplied name matches multiple host kinds, such as an SSH target and a server) and compare `orca project setups --environment local --json` with `orca project setups --environment <server-id> --json` for each paired server. Match by `projectId` and select a row on the answering machine with `setupState: ready`, a non-empty `repoId`, `kind` other than `folder`, and `hostId: local`. Pass its `repoId` as `--repo id:<repoId>`. A row whose `hostId` is not `local` describes an SSH target behind the server and cannot host a new worktree via `--on`: if that is the only setup, or a pinned machine has no usable setup, do not start it — tell the user where it is registered and why it cannot be used. Work in an existing workspace uses its exact worktree selector without `--repo`.

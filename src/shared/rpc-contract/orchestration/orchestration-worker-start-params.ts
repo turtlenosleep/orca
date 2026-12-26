@@ -41,6 +41,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       effort: OptionalWorkerLaunchPreference,
       retryOf: OptionalString,
       timeoutMs: OptionalFiniteNumber,
+      /** What the worker may change (`--edits a,b/c`, or `none`), so a manager's tasks on one file run in turn. */
+      edits: OptionalString,
       devMode: z.boolean().optional(),
       /** What the creator started this worker for (`bot-item:<uid>`), checked by its owner before the
        *  start and kept on the Dispatch; opaque to orchestration. */

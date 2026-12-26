@@ -11,18 +11,18 @@ export function useActiveThreadRecords(
   store: ActivityThreadSnapshot['storeData'],
   allThreads: AgentPaneThread[]
 ) {
-  const workers = useMemo(
-    () =>
-      allThreads.filter(
-        (thread) =>
-          store.runtimeAgentOrchestrationByPaneKey[thread.paneKey] ||
+  const workers = useMemo(() => {
+    const listed = new Set(live.map((thread) => thread.paneKey))
+    return allThreads.filter(
+      (thread) =>
+        !listed.has(thread.paneKey) &&
+        (store.runtimeAgentOrchestrationByPaneKey[thread.paneKey] ||
           thread.paneEntry?.orchestration ||
           thread.currentAgentEntry?.orchestration ||
           thread.latestEvent?.entry.orchestration ||
-          thread.events.some((event) => event.entry.orchestration)
-      ),
-    [allThreads, store.runtimeAgentOrchestrationByPaneKey]
-  )
+          thread.events.some((event) => event.entry.orchestration))
+    )
+  }, [live, allThreads, store.runtimeAgentOrchestrationByPaneKey])
   const identityThreads = useMemo(() => [...live, ...workers], [live, workers])
   const reported = useAppStoreKey(
     'agentConversationsByPaneKey',

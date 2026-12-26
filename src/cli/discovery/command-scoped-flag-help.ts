@@ -15,6 +15,9 @@ const BOT_ITEM_FORCE_HELP =
 const AGENT_ID_FLAG_HELP =
   "--id <id>              The agent's orca_session_id: ID; also accepted positionally"
 
+const AGENT_ROLE_SESSION_HELP =
+  "--session <id>         The session's orca_session_id: ID (default: the session this runs in)"
+
 const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
@@ -54,6 +57,11 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'request-id': '--request-id <id>      The request ID `orca agent send` printed',
     timeout: '--timeout <seconds>    How long to wait (default 60, at most 600)'
   },
+  'agent role set': {
+    role: '--role manager         The role to give; also accepted positionally',
+    session: AGENT_ROLE_SESSION_HELP
+  },
+  'agent role rm': { session: AGENT_ROLE_SESSION_HELP },
   'emulator tap': {
     label:
       '--label <text>         Element label: exact text, or one full line of a multi-line label'

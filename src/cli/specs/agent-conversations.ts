@@ -84,5 +84,36 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'Exits 0 only for done; 2 for timed_out; 1 otherwise. Read the reply with `orca agent read <id>`.'
     ],
     examples: ['orca agent wait 0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e --timeout 300 --json']
+  },
+  {
+    path: ['agent', 'role', 'set'],
+    summary: 'Make a session a manager, which splits work over child sessions',
+    rootHelp: { section: 'Agents' },
+    usage: 'orca agent role set manager [--session <orca_session_id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'role', 'session'],
+    positionalArgs: ['role'],
+    notes: [
+      'Without --session it changes the session this command runs in. An agent may change only its own session, and only when the user asks for it; the user can right-click any session in the sidebar.',
+      'A manager answers simple questions itself. It splits work into tasks, starts a child session for each with `orca orchestration worker-start`, checks what they report and sums it up. Orca limits how many of its child sessions run at once and makes tasks that change the same files take turns.',
+      'The role survives restarts, /clear and compaction, and ends with `orca agent role rm` or when the session is deleted. A chat gets the rules again whenever it may have lost them. A terminal agent gets them as a message, again after /clear and after a compaction Orca hears of, so a chat keeps them more reliably.'
+    ],
+    examples: ['orca agent role set manager --json']
+  },
+  {
+    path: ['agent', 'role', 'rm'],
+    summary: "End a session's role",
+    rootHelp: { section: 'Agents' },
+    usage: 'orca agent role rm [--session <orca_session_id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'session'],
+    notes: ['Child sessions it started keep running and stay nested under it.'],
+    examples: ['orca agent role rm --json']
+  },
+  {
+    path: ['agent', 'role', 'list'],
+    summary: 'List the sessions that have a role',
+    rootHelp: { section: 'Agents' },
+    usage: 'orca agent role list [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    examples: ['orca agent role list --json']
   }
 ]

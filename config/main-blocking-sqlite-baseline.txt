@@ -227,11 +227,13 @@
 22 src/main/runtime/orchestration/db/schema/worker-dock-schema.ts
 6 src/main/runtime/orchestration/db/session-parents/session-child-tasks.ts # shares orchestration.db's connection; the list is cached in memory, one primary-key read per owed result when an agent changes, writes only on hand-over, report, first ID, /clear and delete
 21 src/main/runtime/orchestration/db/session-parents/session-parent-store.ts # shares orchestration.db's connection; reads are cached in memory, writes only on launch, first ID, /clear and delete
+8 src/main/runtime/orchestration/db/session-parents/session-roles.ts # shares orchestration.db's connection; reads are cached in memory, writes only when the user sets or ends a role, /clear and delete
 2 src/main/runtime/orchestration/db/tasks/task-start-claim.ts
 6 src/main/runtime/orchestration/db/tasks/task-status-queries.ts
 4 src/main/runtime/orchestration/db/tasks/task-status-transition.ts
 20 src/main/runtime/orchestration/db/tasks/task-store.ts
 2 src/main/runtime/orchestration/db/worker-dispatch/external-worker-terminal-holds.ts
+2 src/main/runtime/orchestration/db/worker-dispatch/manager-start-limits.ts # one read of a manager's running children, inside the start transaction so two starts can't both pass
 2 src/main/runtime/orchestration/db/worker-dispatch/same-name-worker-start.ts
 8 src/main/runtime/orchestration/db/worker-dispatch/worker-created-worktrees.ts
 4 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-abandon.ts

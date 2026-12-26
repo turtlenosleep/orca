@@ -1,3 +1,4 @@
+import type { DeclaredEdits } from '../../session-parents/manager/manager-start'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION,
@@ -25,6 +26,7 @@ export type FederatedWorkerStartRequest = {
   callerSession?: OrchestrationEntryCaller
   /** Who the call came from (`startingDispatchCreator`): whose work this worker is. */
   callerScope?: RpcCallerScope
+  declared: DeclaredEdits
 }
 
 export function workerFederationProtocol(capabilities: RuntimeStatus['capabilities']) {

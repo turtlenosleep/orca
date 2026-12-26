@@ -29,6 +29,7 @@ import {
 } from '../launch/worker-launch-preferences'
 import { appliedSavedArguments } from '../launch/worker-saved-arguments'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
+import { editsBrief } from '../../../../../../session-parents/manager/manager-start'
 import { resolveWorkerPlacementStartupPrompt } from '../launch/windows-worker-startup-prompt'
 
 /** Name only the two required fields so untyped worktree accessors cannot introduce any into unions. */
@@ -47,7 +48,7 @@ export type WorkerAgentPlacement = {
   warning?: string
   /** Set when a follow-up brought a closed worker back instead of launching one. */
   reopened?: ReopenedWorker
-  /** Context the fresh agent's Task carries in place of the conversation it could not reopen. */
+  /** What the fresh agent's Task carries besides its spec. */
   extraSpec?: string
   /** True when the Windows brief pointer rode the fresh terminal's launch command line. */
   startupPromptCarried?: boolean
@@ -79,6 +80,8 @@ type WorkerAgentPlacementArgs = {
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
   onStage: (stage: string) => void
+  /** What the start declared the worker may change. */
+  edits?: readonly string[]
   /** A follow-up continuing a worker; a closed one is brought back in place of a launch. */
   followUp?: WorkerFollowUp | undefined
 }
@@ -133,14 +136,19 @@ export async function placeWorkerAgent(
       reopened
     }
   }
-  const extraSpec = reopened === null ? args.followUp?.earlierWork : undefined
+  const extraSpec = [
+    reopened === null ? args.followUp?.earlierWork : undefined,
+    editsBrief(args.edits)
+  ]
+    .filter(Boolean)
+    .join('\n\n')
   if (extraSpec) {
     // Persist before spawn so `orchestration brief` sees earlierWork immediately on fresh launch.
     args.db.dispatchBriefs.recordDispatchBriefContext(args.dispatchId, { extraSpec })
   }
   const startupPrompt = await resolveWorkerPlacementStartupPrompt(args)
   const launched = await launchWorkerAgent(args, existing, startupPrompt)
-  // A reopen refused before spawning anything: the fresh agent gets the earlier work instead.
+  // A fresh agent has none of it: neither the earlier work a refused reopen left nor its limits.
   return extraSpec ? { ...launched, extraSpec } : launched
 }
 

@@ -26057,6 +26057,11 @@
       "copyPreviousDraft": "複製先前的聊天草稿"
     },
     "settings": {
+      "orchestration": {
+        "managerChildrenTitle": "總管可同時執行的子 Session 數量",
+        "managerChildrenDescription": "達到上限時，總管會等其中一個完成再開新的。在 Session 上按右鍵即可設為總管。",
+        "managerChildrenKeyword": "總管"
+      },
       "TerminalInteraction": {
         "copyTrimsGutterDescription": "僅移除所有選取行共同擁有的開頭空格。",
         "copyOnSelectDescription": "自動複製終端機與聊天中選取的文字。",
@@ -27230,6 +27235,15 @@
         "linked": "{{name}}，位於 {{workspace}}",
         "linkedParent": "上層是 {{name}}，位於 {{workspace}}",
         "openParent": "前往父層"
+      },
+      "sessionRole": {
+        "manager": "總管",
+        "make": "設為總管",
+        "end": "取消總管",
+        "betterInChat": "聊天較可靠",
+        "terminalHint": "終端 Session 是用訊息收到總管守則，對話太長時可能遺失；聊天 Session 則會自動重新提供。",
+        "hostTooOld": "請先更新此工作區所在主機上的 Orca，才能設定總管。",
+        "failed": "無法變更 Session 的角色。"
       },
       "passOn": {
         "toParent": "傳給父層…",

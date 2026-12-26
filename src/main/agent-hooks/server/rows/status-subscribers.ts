@@ -43,6 +43,7 @@ export class StatusSubscribers {
 
   private readonly paneClears = new ListenerSet<AgentStatusClearIpcPayload>('pane-status-clear')
   readonly drops = new ListenerSet<string>('status-drop')
+  readonly compactions = new ListenerSet<string>('compaction')
   readonly freshness = new ListenerSet<AgentHookStatusFreshnessObservation>('status-freshness')
   readonly rowMutations = new ListenerSet<AgentHookStatusRowMutation>('status-row mutation')
   private readonly enriched = new ListenerSet<EnrichedAgentHookEventPayload>('enriched status')

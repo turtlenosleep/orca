@@ -34,6 +34,7 @@ import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareCodeWorkTip } from './start/worker-code-work-tip'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
+import { declareWorkerEdits } from '../../../../session-parents/manager/manager-start'
 
 type WorkerStartContext = Pick<RpcContext, 'runtime' | 'orchestrationMutation' | 'callerScope'> &
   Pick<RpcContext, 'orchestrationCompatibilityEvidence' | 'orchestrationCaller'>
@@ -76,6 +77,13 @@ export async function startWorker(
       { effectsApplied: false }
     )
   }
+  const declared = declareWorkerEdits(
+    runtime,
+    startParams,
+    () => resolveDispatchCreator(runtime, startParams.from, orchestrationCaller),
+    startFollowUp?.of
+  )
+  const manager = declared.managerMaxRunning !== undefined
   // A permission switch during preflight must not change the choice this start inherits.
   const parentPermission =
     startParams.on || startParams.terminal
@@ -111,11 +119,12 @@ export async function startWorker(
       taskDeps,
       orchestrationMutation,
       callerSession: orchestrationCaller,
-      callerScope: ctx.callerScope
+      callerScope: ctx.callerScope,
+      declared
     })
     await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
-    return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
+    return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed, manager)))
   }
   const receipt = await startLocalWorker({
     params: {
@@ -135,12 +144,13 @@ export async function startWorker(
     parentPermission,
     chatLineage,
     helperCreator,
-    followUp
+    followUp,
+    declared
   })
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
   const note = { itemUid: checked?.itemUid, chatLineage, terminal: params.terminal }
   void noteTerminalFallbackOnItem(runtime, note, receipt).catch(warnItemNote)
-  const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
+  const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt), manager)
   const started = withTerminalUsage(runtime, withLink(withRun(next)))
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }

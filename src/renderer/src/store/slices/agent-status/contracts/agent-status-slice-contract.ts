@@ -52,7 +52,13 @@ export type AgentStatusSlice = {
   remoteAgentOrchestrationByHost: Record<string, Record<string, AgentStatusOrchestrationContext>>
   /** Sessions the user nested under another one, by host then that host's pane key; apart from Dispatches. */
   sessionParentsByHost: Record<string, SessionParentsByPaneKey>
-  setSessionParents: (host: string, parents: SessionParentsByPaneKey) => void
+  /** Panes of the sessions the user made managers, by host. */
+  sessionManagersByHost: Record<string, readonly string[]>
+  setSessionParents: (
+    host: string,
+    parents: SessionParentsByPaneKey,
+    managers?: readonly string[]
+  ) => void
   /** PTYs still reporting legacy numeric pane keys but with registry-backed UUID proof; stored separately from normal hook-reported status. */
   migrationUnsupportedByPtyId: Record<string, MigrationUnsupportedPtyEntry>
   /** Monotonic tick that advances when agent-status freshness boundaries pass. */

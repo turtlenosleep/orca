@@ -16,6 +16,7 @@ import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMe
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 import { PassOnMenuItems } from '../../pass-on/PassOnMenuItems'
+import { SessionRoleMenuItem } from '../../session-role/SessionRoleMenuItem'
 import { NewChildSessionMenuItem } from './NewChildSessionMenuItem'
 import { OpenParentSessionMenuItem } from './OpenParentSessionMenuItem'
 
@@ -114,6 +115,7 @@ function AgentRowMenuItems({
       <OpenParentSessionMenuItem paneKey={agent.paneKey} />
       <NewChildSessionMenuItem agent={agent} worktreeId={worktreeId} />
       <PassOnMenuItems paneKey={agent.paneKey} menuKind="dropdown" />
+      <SessionRoleMenuItem paneKey={agent.paneKey} menuKind="dropdown" />
       {markable ? (
         <DropdownMenuItem
           onSelect={() =>

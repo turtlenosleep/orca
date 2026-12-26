@@ -4,10 +4,12 @@ import { isPlainRecord } from '../validation/plain-record'
  *  matches no row, so the child shows under the nearest one that is open. */
 export type SessionParentsByPaneKey = Record<string, readonly string[]>
 
-/** `byPaneKey` is absent when the reader already holds `revision`. */
+/** `byPaneKey` and `managers` are absent when the reader already holds `revision`. */
 export type SessionParentsReply = {
   revision: string
   byPaneKey?: SessionParentsByPaneKey
+  /** Panes of the sessions the user made managers; older hosts leave it out. */
+  managers?: readonly string[]
 }
 
 const MAX_NESTED_PANES = 5_000
@@ -63,5 +65,11 @@ export function parseSessionParentsReply(value: unknown): SessionParentsReply | 
         ? [[paneKey, ancestors.filter(isPaneKey).slice(0, MAX_ANCESTOR_PANES)]]
         : []
     )
-  return { revision: value.revision, byPaneKey: Object.fromEntries(entries) }
+  return {
+    revision: value.revision,
+    byPaneKey: Object.fromEntries(entries),
+    managers: Array.isArray(value.managers)
+      ? value.managers.filter(isPaneKey).slice(0, MAX_NESTED_PANES)
+      : []
+  }
 }

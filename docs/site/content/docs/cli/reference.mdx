@@ -311,6 +311,17 @@ In `agent list --json` and `agent show --json`, `state` describes the whole sess
 
 `agent wait <request-id>` waits, up to `--timeout` seconds (default 60, at most 600), for the turn that took that message, on the same host as the send. `done` means that turn ended, with its outcome; only `success` means it answered, and `shared` means the message joined a turn another message opened. `timed_out` means it is still queued or running; `unproven` means Orca can't tell which turn handled it; `fenced` means the chat's conversation was replaced; `refused` means the agent refused it before any turn. It exits 0 only for `done`, 2 for `timed_out` and 1 otherwise.
 
+### Session roles
+
+```bash
+orca agent role set manager --json
+orca agent role set manager --session orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
+orca agent role list --json
+orca agent role rm --json
+```
+
+`agent role set manager` makes a session a manager, which splits work over [child sessions](/docs/cli/orchestration#child-sessions-and-managers). Without `--session` it changes the session it runs in. An agent can change only its own session's role.
+
 ## Bots
 
 Bot commands run against the host selected by the current runtime. See [Bots quickstart](/docs/bots) for the app flow.

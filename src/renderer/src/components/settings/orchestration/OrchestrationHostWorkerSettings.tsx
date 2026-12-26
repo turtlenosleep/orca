@@ -12,6 +12,7 @@ import {
   getNestedWorkerDepthDescription,
   getNestedWorkerDepthTitle
 } from './nested-worker-depth-copy'
+import { getManagerChildrenDescription, getManagerChildrenTitle } from './manager-children-copy'
 import {
   getWorkerAutoReleaseDescription,
   getWorkerAutoReleaseTitle
@@ -44,6 +45,7 @@ export function OrchestrationHostWorkerSettings({
     updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t)
   }
   const depth = useHostSetting({ ...host, settingKey: 'nestedWorkerMaxDepth' })
+  const managerChildren = useHostSetting({ ...host, settingKey: 'managerMaxRunningChildren' })
   const autoRelease = useHostSetting({
     ...host,
     settingKey: 'orchestrationWorkerAutoReleaseEnabled'
@@ -64,6 +66,9 @@ export function OrchestrationHostWorkerSettings({
         ? updateNote
         : undefined
   const depthState = depth.readOnly ? 'read-only' : depth.setting.state
+  const managerChildrenState = managerChildren.readOnly
+    ? 'read-only'
+    : managerChildren.setting.state
   const autoReleaseState = autoRelease.readOnly ? 'read-only' : autoRelease.setting.state
   const approvalsState = approvals.readOnly ? 'read-only' : approvals.setting.state
   return (
@@ -76,6 +81,17 @@ export function OrchestrationHostWorkerSettings({
         integer
         disabled={depthState !== 'ready' || !hostScope.available}
         onChange={(nestedWorkerMaxDepth) => void depth.update(nestedWorkerMaxDepth)}
+      />
+      <NumberField
+        label={getManagerChildrenTitle(t)}
+        description={note(managerChildrenState) ?? getManagerChildrenDescription(t)}
+        value={'value' in managerChildren.setting ? managerChildren.setting.value : undefined}
+        min={1}
+        integer
+        disabled={managerChildrenState !== 'ready' || !hostScope.available}
+        onChange={(managerMaxRunningChildren) =>
+          void managerChildren.update(managerMaxRunningChildren)
+        }
       />
       <SettingsSwitchRow
         label={getWorkerAutoReleaseTitle(t)}

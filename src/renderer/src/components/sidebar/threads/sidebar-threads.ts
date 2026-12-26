@@ -11,6 +11,7 @@ import type { ActivityThreadSnapshot } from '../../activity/threads/activity-thr
 import { terminalTabFromAgentSessionTab } from '../../activity/events/activity-event-builder-context'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { aiVaultTitleOfSession } from '../../../../../shared/ai-vault/contracts/ai-vault-session-title'
+import type { SessionParentsByPaneKey } from '../../../../../shared/session-hierarchy/session-parents'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
 import {
@@ -30,7 +31,8 @@ export function sidebarThreads(
   { allThreads, storeData }: ActivityThreadSnapshot,
   names: StructuredChatTabNames,
   newTitle: string,
-  isBotWorkspace: (workspace: Worktree) => boolean
+  isBotWorkspace: (workspace: Worktree) => boolean,
+  childSessions: SessionParentsByPaneKey
 ) {
   const owners = getTerminalTabOwners(storeData.tabsByWorktree)
   const threads: SidebarThread[] = allThreads.filter(
@@ -161,13 +163,15 @@ export function sidebarThreads(
       (thread) =>
         !thread.worktree.isArchived &&
         !thread.worktree.botOwner &&
-        !thread.worktree.orchestrationProvenance &&
         !isBotWorkspace(thread.worktree) &&
-        !orchestration[thread.paneKey] &&
-        !thread.paneEntry?.orchestration &&
-        !thread.currentAgentEntry?.orchestration &&
-        !thread.latestEvent?.entry.orchestration &&
-        !thread.events.some((event) => event.entry.orchestration)
+        // A worker kept open is a child session of its own.
+        (childSessions[thread.paneKey] !== undefined ||
+          (!thread.worktree.orchestrationProvenance &&
+            !orchestration[thread.paneKey] &&
+            !thread.paneEntry?.orchestration &&
+            !thread.currentAgentEntry?.orchestration &&
+            !thread.latestEvent?.entry.orchestration &&
+            !thread.events.some((event) => event.entry.orchestration)))
     )
     .sort((a, b) => b.latestTimestamp - a.latestTimestamp)
 }

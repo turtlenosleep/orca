@@ -113,6 +113,7 @@ export function createStatusIngestParts(rowParts: StatusRowParts, paneParts: Pan
     stopReplyReads
   })
   const localHookIngest = new LocalHookIngest({
+    subscribers,
     localHooks,
     normalizer,
     paneGate,

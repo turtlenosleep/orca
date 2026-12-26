@@ -5,6 +5,7 @@ import {
 import { isOwnerWorkPane } from '../../../bots/team-share/work-person'
 import { forgetPairedReads } from '../../../bots/work/bot-paired-handed-agents'
 import { ChildTaskReports } from '../../session-parents/child-task-reports'
+import { followTerminalManagers } from '../../session-parents/manager/session-role-changes'
 import { publishTerminalAgentAttention } from '../../client/events/terminal-agent-attention-events'
 import type { RuntimeParts } from '../../parts/runtime-part-list'
 import { watchMovedWorkerResumeSessions } from '../../rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture'
@@ -60,6 +61,7 @@ export function followAgentChanges(parts: RuntimeParts): void {
 function followNestedSessions({ agents, events, host, window }: RuntimeParts): void {
   const { sessionParents } = agents.agentProjections
   const reports = new ChildTaskReports(host.service)
+  followTerminalManagers(host.service)
   sessionParents.onChanged = () => {
     window.notifier?.sessionParentsChanged?.()
     events.emitClientEvent({ type: 'agentOrchestrationChanged' })

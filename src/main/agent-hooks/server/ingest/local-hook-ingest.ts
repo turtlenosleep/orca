@@ -4,7 +4,9 @@ import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type { AgentPresenceChecks } from '../exits/agent-presence-checks'
 import type { LaunchAuthority } from '../panes/launch-authority'
 import type { PaneStatusGate } from '../panes/pane-status-gate'
+import type { StatusSubscribers } from '../rows/status-subscribers'
 import type { HookTranscriptPolls } from '../turns/hook-transcript-polls'
+import { compactedPaneOf } from './compacted-pane'
 import type { HookOwnerChecks } from './hook-owner-checks'
 import type { LocalHookAdmission } from './local-hook-admission'
 import type { LocalHookFollowUp } from './local-hook-follow-up'
@@ -15,6 +17,7 @@ import type { NormalizedLocalHook } from './normalized-local-hook'
 export class LocalHookIngest {
   constructor(
     private readonly parts: {
+      subscribers: Pick<StatusSubscribers, 'compactions'>
       localHooks: Pick<LocalHookAdmission, 'accepts' | 'notifyFirst'>
       normalizer: Pick<LocalHookNormalizer, 'normalize'>
       paneGate: Pick<PaneStatusGate, 'decideLocalHook' | 'restartRetired'>
@@ -31,6 +34,10 @@ export class LocalHookIngest {
   ingest(source: AgentHookSource, aliasedBody: unknown): NormalizedLocalHook['event'] {
     if (!this.parts.localHooks.accepts(source, aliasedBody)) {
       return null
+    }
+    const compactedPane = compactedPaneOf(aliasedBody)
+    if (compactedPane) {
+      this.parts.subscribers.compactions.emit(compactedPane)
     }
     const normalized = this.parts.normalizer.normalize(source, aliasedBody)
     if (source === 'muse' && !normalized.event) {

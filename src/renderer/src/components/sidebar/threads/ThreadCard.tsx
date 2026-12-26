@@ -15,6 +15,8 @@ import {
   activityThreadStatusId,
   threadAgentStateLabel
 } from '../../activity/threads/activity-thread-presentation'
+import { useIsManagerRow } from '@/runtime/agent-orchestration/session-manager-rows'
+import { SessionManagerMark } from '../session-role/SessionManagerMark'
 import type { SidebarThread as AgentPaneThread } from './thread-history'
 import type { ThreadNesting } from './thread-nesting'
 import type { AgentListStatus as ActivityThreadStatusId } from '../../../../../shared/agent-status/presentation/agent-list-status'
@@ -166,6 +168,7 @@ export const ThreadCard = memo(function ThreadCard({
     (now) => (showTime ? formatUiShortTimeAgo(thread.latestTimestamp, locale, now) : ''),
     showTime
   )
+  const isManager = useIsManagerRow(thread.paneKey)
   const project = thread.repo?.displayName
   const workspace = home
     ? t('threads.home', 'Home')
@@ -215,7 +218,14 @@ export const ThreadCard = memo(function ThreadCard({
             data-thread-target=""
             aria-current={selected || undefined}
             data-current={selected || undefined}
-            aria-label={[taskTitle, levelLabel(nesting, t), agent, location, label]
+            aria-label={[
+              taskTitle,
+              isManager && t('components.sidebar.sessionRole.manager', 'Manager'),
+              levelLabel(nesting, t),
+              agent,
+              location,
+              label
+            ]
               .filter(Boolean)
               .join(', ')}
             onClick={() => open(thread)}
@@ -277,6 +287,7 @@ export const ThreadCard = memo(function ThreadCard({
             >
               {taskTitle}
             </span>
+            <SessionManagerMark paneKey={thread.paneKey} />
             {action}
             {/* After the hover-only action, so the action never slides under a click on the chevron. */}
             <ThreadChildrenToggle

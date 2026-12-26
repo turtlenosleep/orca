@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import { useFoldedSignal } from './cross-workspace-session-links'
+import { SessionManagerMark } from '../../session-role/SessionManagerMark'
 import { LinkedParentMark, LinkedSessionRow } from './LinkedSessionRow'
 import type { BranchContext } from './worktree-agent-branch-context'
 
@@ -14,8 +15,13 @@ export function useLinkedBranch(paneKey: string, children: AgentChildren, contex
   const signal = useFoldedSignal(children.signal, context.links.belowOf.get(paneKey) ?? NONE)
   const parent = context.links.parentOf.get(paneKey)
   const parentMark = useMemo(
-    () => (parent ? <LinkedParentMark paneKey={parent} /> : undefined),
-    [parent]
+    () => (
+      <>
+        <SessionManagerMark paneKey={paneKey} />
+        {parent && <LinkedParentMark paneKey={parent} />}
+      </>
+    ),
+    [paneKey, parent]
   )
   return {
     linked,

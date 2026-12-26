@@ -26,7 +26,10 @@ export async function readCliParentSession(
     return undefined
   }
   const given = getRequiredStringFlag(flags, 'parent')
-  const id = given === 'self' ? await callerSessionId(client) : normalizeAgentReference(given)
+  const id =
+    given === 'self'
+      ? await callerSessionId(client, '--parent self')
+      : normalizeAgentReference(given)
   const { result } = await client.call<AgentShowResult>('agent.show', { id })
   return {
     sessionId: result.orcaSessionId,
@@ -35,11 +38,12 @@ export async function readCliParentSession(
   }
 }
 
-async function callerSessionId(client: RuntimeClient): Promise<string> {
+/** The session this command runs in; `asked` is how the command named it. */
+export async function callerSessionId(client: RuntimeClient, asked: string): Promise<string> {
   if (client.isRemote) {
     throw new RuntimeClientError(
       'invalid_argument',
-      "--parent self names a session on this computer, so it can't be used with a remote host. Pass that host's Orca session ID from `orca agent list --environment <host>`."
+      `${asked} names a session on this computer, so it can't be used with a remote host. Pass that host's Orca session ID from \`orca agent list --environment <host>\`.`
     )
   }
   const chatSessionId = readInjectedAgentSessionId()
@@ -50,7 +54,7 @@ async function callerSessionId(client: RuntimeClient): Promise<string> {
   if (!paneKey) {
     throw new RuntimeClientError(
       'invalid_argument',
-      '--parent self works only inside an Orca session. Pass an Orca session ID from `orca agent list`.'
+      `${asked} works only inside an Orca session. Pass an Orca session ID from \`orca agent list\`.`
     )
   }
   const { agents } = (await client.call<AgentListResult>('agent.list', {})).result
@@ -58,7 +62,7 @@ async function callerSessionId(client: RuntimeClient): Promise<string> {
   if (!sessionId) {
     throw new RuntimeClientError(
       'agent_unknown',
-      "This terminal's agent has no Orca session ID yet, so it can't be a parent. Try again after its first turn."
+      "This terminal's agent has no Orca session ID yet, so nothing can name it. Try again after its first turn."
     )
   }
   return sessionId

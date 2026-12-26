@@ -26,7 +26,9 @@ const sameKeys = (a?: AgentSessionBotContextKeys, b?: AgentSessionBotContextKeys
 
 /** Which provider context a record names: a /clear, a rewind or another provider conversation (a
  *  new handle root; a moved resume cursor is the same one) starts another. */
-export function agentSessionInstructionsContext(record: AgentSessionRecord): string {
+export function agentSessionInstructionsContext(
+  record: Pick<AgentSessionRecord, 'providerHandleChain' | 'providerContextBoundary' | 'rewind'>
+): string {
   const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
   return JSON.stringify([
     head ? agentSessionProviderHandleRoot(head.handle) : null,

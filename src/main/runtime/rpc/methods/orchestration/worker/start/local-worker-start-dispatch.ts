@@ -23,7 +23,8 @@ export function createLocalWorkerStartDispatch(
     orchestrationMutation,
     helperCreator,
     followUp,
-    chatLineage
+    chatLineage,
+    declared
   }: Parameters<typeof startLocalWorker>[0],
   {
     params,
@@ -97,11 +98,20 @@ export function createLocalWorkerStartDispatch(
       ? params.setup
         ? 'explicit_request'
         : 'orchestration_default'
-      : 'existing_worktree'
+      : 'existing_worktree',
+    ...(declared.edits ? { edits: declared.edits } : {})
   }
   const started = db.workerStarts.createStartingWorkerDispatch({
     creator: startingDispatchCreator(runtime, params.from, callerSession, callerScope),
     maxDepth: runtime.getNestedWorkerMaxDepth(),
+    manager:
+      declared.managerMaxRunning === undefined
+        ? undefined
+        : {
+            maxRunning: declared.managerMaxRunning,
+            edits: declared.edits,
+            workspace: retained?.worktreeId ?? resolvedWorktreeId ?? null
+          },
     requiredCreatorDispatchId: helperCreator?.id,
     taskId: existingTask?.id,
     taskSpec: params.spec,

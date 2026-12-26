@@ -147,6 +147,10 @@ export class AgentHookServer {
   subscribeStatusDrop = (listener: StatusDropListener) =>
     this.parts.subscribers.drops.subscribe(listener)
 
+  /** Names each pane whose agent on this host compacted its conversation, even mid-turn. */
+  subscribeCompactions = (listener: (paneKey: string) => void) =>
+    this.parts.subscribers.compactions.subscribe(listener)
+
   /** Survives window teardown and works under headless serve, unlike the window's single listener slot. */
   subscribePaneStatusClear = (...args: Args<'subscribers', 'subscribePaneClears'>) =>
     this.parts.subscribers.subscribePaneClears(...args)

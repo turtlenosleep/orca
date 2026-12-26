@@ -50,6 +50,8 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import { useActivityThreadActionBindings } from '../../activity/thread-list/use-activity-thread-action-bindings'
 import { createThreadOwnerChangeCheck, startThread } from './start-thread'
 
+import { sessionParentsForRows } from '@/runtime/agent-orchestration/session-parent-rows'
+import { lineageFields } from '../workspace-card/activity/worktree-agent-rows-projection'
 import { placeUntitledChat, sidebarThreads } from './sidebar-threads'
 
 const loadReopener = () => import('./reopen-thread')
@@ -138,15 +140,17 @@ export default function SidebarThreads({
     [bots, botsByHomeFolder, groupHomes, ancestors]
   )
   const names = useStructuredChatTabNames()
+  const childSessions = useAppStoreFields(lineageFields, sessionParentsForRows)
   const live = useMemo(
     () =>
       sidebarThreads(
         { allThreads, storeData },
         names,
         t('threads.untitled', 'New thread'),
-        isBotWorkspace
+        isBotWorkspace,
+        childSessions
       ),
-    [allThreads, storeData, names, t, isBotWorkspace]
+    [allThreads, storeData, names, t, isBotWorkspace, childSessions]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, allThreads)
   const { threads, doneThreads } = history

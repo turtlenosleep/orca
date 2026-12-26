@@ -4,11 +4,13 @@ import {
   AgentPassOnParams,
   AgentReadParams,
   AgentSendParams,
+  AgentSetRoleParams,
   AgentShowParams,
   AgentWaitParams
 } from '../../../../../shared/rpc-contract/agent-conversation-params'
 import type {
   AgentListResult,
+  AgentListRolesResult,
   AgentReadResult,
   AgentSendResult,
   AgentShowResult,
@@ -23,6 +25,10 @@ import { readAgentConversation } from '../../../agent-conversations/agent-conver
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
 
+import {
+  listSessionRoles,
+  setSessionRole
+} from '../../../session-parents/manager/session-role-changes'
 import { passOnToRelatives } from '../../../session-parents/relative-mail'
 import { sessionRelatives } from '../../../session-parents/session-relatives'
 
@@ -70,6 +76,24 @@ export const AGENT_CONVERSATION_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: AgentPassOnParams,
     handler: async (params, { runtime }) => passOnToRelatives(runtime, params)
+  }),
+  defineMethod({
+    name: 'agent.setRole',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: AgentSetRoleParams,
+    handler: async (params, { runtime }) => setSessionRole(runtime, params)
+  }),
+  defineMethod({
+    name: 'agent.listRoles',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: null,
+    handler: async (_params, { runtime }): Promise<AgentListRolesResult> => ({
+      roles: await listSessionRoles(runtime)
+    })
   }),
   defineMethod({
     name: 'agent.read',

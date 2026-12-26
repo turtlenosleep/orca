@@ -1,4 +1,5 @@
 import type { DispatchCreator } from '../dispatch-depth'
+import type { ManagerStart } from './manager-start-limits'
 import type { RetainedWorkerAuthority } from '../worker-terminal/worker-terminal-transfer'
 
 export type StartingWorkerDispatchParams = {
@@ -34,6 +35,8 @@ export type StartingWorkerDispatchParams = {
   /** Who is dispatching, for nesting depth. Required so a new caller must decide. */
   creator: DispatchCreator
   maxDepth: number
+  /** Set when a session with the manager role starts it. */
+  manager?: ManagerStart
   /** A worker's own Dispatch that authorized this helper; it must still be the creator here. */
   requiredCreatorDispatchId?: string
   /** The settled Dispatch whose worker this follow-up continues; only one follow-up claims it. */

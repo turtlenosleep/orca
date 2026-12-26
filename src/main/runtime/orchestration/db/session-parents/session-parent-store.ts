@@ -11,6 +11,7 @@ import {
   SessionChildTasks,
   type SessionChildTask
 } from './session-child-tasks'
+import { SESSION_ROLE_SCHEMA_SQL, SessionRoles } from './session-roles'
 
 export const SESSION_PARENT_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS session_parents (
@@ -23,7 +24,7 @@ CREATE TABLE IF NOT EXISTS session_parent_pending (
   parent_session_id TEXT NOT NULL,
   created_at        TEXT NOT NULL DEFAULT (datetime('now'))
 );
-${SESSION_CHILD_TASK_SCHEMA_SQL}`
+${SESSION_CHILD_TASK_SCHEMA_SQL}${SESSION_ROLE_SCHEMA_SQL}`
 
 type SessionParentLinks = {
   parentOf: ReadonlyMap<string, string>
@@ -35,11 +36,13 @@ export class SessionParentStore {
   // Read on every window graph reply, so held in memory; this process is the only writer.
   private cached: SessionParentLinks | null = null
   readonly tasks: SessionChildTasks
+  readonly roles: SessionRoles
   /** The session behind a mail address; only the runtime knows a terminal's. */
   sessionOfAddress: (address: string, paneKey?: string) => string | undefined = () => undefined
 
   constructor(private readonly db: Database.Database) {
     this.tasks = new SessionChildTasks(db)
+    this.roles = new SessionRoles(db)
   }
 
   /** Runs as the mail is stored, before its reader is woken: a parent's mail to a child owes a result. */

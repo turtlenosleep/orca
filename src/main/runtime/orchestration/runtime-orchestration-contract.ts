@@ -73,6 +73,7 @@ export type RuntimeOrchestration = {
   /** For sync hooks that may create the database: writes now, or once its code has loaded. */
   withOrchestrationDb(write: (db: OrchestrationDb) => void): void
   getNestedWorkerMaxDepth(): number
+  getManagerMaxRunningChildren(): number
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
   /** Every server paired to this host; none in a runtime that can't dial servers. */
   listOrchestrationWorkerServers(): Promise<
@@ -165,6 +166,7 @@ export const RUNTIME_ORCHESTRATION_API = [
   'ensureOrchestrationFederationRelay',
   'getExistingOrchestrationDb',
   'getExistingOrchestrationDbForReceipts',
+  'getManagerMaxRunningChildren',
   'getNestedWorkerMaxDepth',
   'getOrchestrationCompatibilityHostId',
   'getOrchestrationDb',

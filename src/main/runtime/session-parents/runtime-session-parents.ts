@@ -4,7 +4,6 @@ import type { AgentLaunchOutcome } from '../../../shared/agent-launch/contracts/
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   sessionAncestors,
-  type SessionParentsByPaneKey,
   type SessionParentsReply
 } from '../../../shared/session-hierarchy/session-parents'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
@@ -34,19 +33,24 @@ type SessionParentsParts = {
 
 export type SessionParentsHost = RuntimeKey & { readonly parts: SessionParentsParts }
 
+/** A chat is known by its ID, a terminal agent by its pane until it reports one. */
+type SessionPlace = { sessionId?: string; paneKey?: string }
+type Published = Required<Omit<SessionParentsReply, 'revision'>>
 type NamedTerminalAgent = { id: string; agent: string | undefined; ended: boolean }
 
 const OPEN_RETRY_MS = 1_000
 
-/** Which open pane shows each nested session, and whose child it is. */
+/** Which open pane shows each nested session, whose child it is, and which are managers. */
 export class RuntimeSessionParents {
   onChanged: () => void = () => {}
+  /** A terminal manager started a new conversation, which has not read its instructions. */
+  onManagerCleared: (sessionId: string) => void = () => {}
   // A restarted host counts from the start again, so its revisions must not match an old window's.
   private readonly epoch = randomUUID()
   private generation = 0
-  private published: SessionParentsByPaneKey = {}
+  private published: Published = { byPaneKey: {}, managers: [] }
   private builtFrom: readonly unknown[] = []
-  /** Terminal agents by pane; null while nothing is nested, so hook events cost nothing then. */
+  /** Terminal agents by pane; null while no session is nested or has a role, so hook events cost nothing then. */
   private agents: Map<string, NamedTerminalAgent> | null = null
   private agentsRevision = 0
   private nextOpenAt = 0
@@ -59,13 +63,13 @@ export class RuntimeSessionParents {
       return undefined
     }
     const revision = `${this.epoch}:${this.generation}`
-    return base === revision ? { revision } : { revision, byPaneKey: this.published }
+    return base === revision ? { revision } : { revision, ...this.published }
   }
 
   /** The parent of an open pane's session, when it is nested. */
   parentPaneKeysOf(paneKey: string): readonly string[] | undefined {
     this.refresh()
-    return this.published[paneKey]
+    return this.published.byPaneKey[paneKey]
   }
 
   /** The saved links and owed results; null while no session was ever nested here. */
@@ -111,20 +115,50 @@ export class RuntimeSessionParents {
     }
   }
 
+  /** The saved links and roles, made now if this host has none yet. */
+  async createStore(): Promise<SessionParentStore> {
+    await orchestrationDbClassLoading()
+    return this.parts.orchestration.getOrchestrationDbForReceipts().sessionParents
+  }
+
   /** Records a launched session's parent; the returned undo is for a launch that then failed. */
   async linkLaunched(
     outcome: AgentLaunchOutcome,
     parentSessionId: string,
     owesResult = false
   ): Promise<() => void> {
-    await orchestrationDbClassLoading()
-    const store = this.parts.orchestration.getOrchestrationDbForReceipts().sessionParents
     if (outcome.kind === 'terminal' && !outcome.paneKey) {
       throw new Error('The launched terminal has no pane to nest.')
     }
-    const paneKey = outcome.kind === 'terminal' ? outcome.paneKey : undefined
-    const sessionId =
-      outcome.kind === 'structured' ? outcome.sessionId : paneKey && terminalAgentOf(paneKey)?.id
+    return this.linkChild(
+      outcome.kind === 'structured'
+        ? { sessionId: outcome.sessionId }
+        : { paneKey: outcome.paneKey },
+      parentSessionId,
+      owesResult
+    )
+  }
+
+  /** Whether the session, or the terminal whose agent is still unnamed, already has a parent. */
+  isChild(place: SessionPlace): boolean {
+    const links = this.openStore()?.links()
+    const sessionId = sessionAt(place)
+    return Boolean(
+      links &&
+      ((sessionId && links.parentOf.has(sessionId)) ||
+        (place.paneKey && links.pendingByPane.has(place.paneKey)))
+    )
+  }
+
+  async linkChild(
+    place: SessionPlace,
+    parentSessionId: string,
+    owesResult = false
+  ): Promise<() => void> {
+    const store = await this.createStore()
+    const sessionId = sessionAt(place)
+    // A named session is linked by its ID; its pane may show another one later.
+    const paneKey = place.sessionId ? undefined : place.paneKey
     if (sessionId) {
       if (!store.link(sessionId, parentSessionId)) {
         throw new Error('That would make the session its own ancestor.')
@@ -148,10 +182,12 @@ export class RuntimeSessionParents {
     }
   }
 
-  /** The session was deleted: its children move up to its own parent. */
+  /** The session was deleted: its role ends and its children move up to its own parent. */
   forget(sessionId: string): void {
     try {
-      if (this.openStore()?.forget(sessionId)) {
+      const store = this.openStore()
+      const hadRole = store?.roles.remove(sessionId)
+      if (store?.forget(sessionId) || hadRole) {
         this.onChanged()
       }
     } catch (error) {
@@ -162,7 +198,7 @@ export class RuntimeSessionParents {
 
   /** A pane's status row changed: its agent may have got its ID, or a new one after a /clear. */
   paneChanged(paneKey: string): void {
-    const store = this.nestingStore()
+    const store = this.usedStore()
     if (!store) {
       this.agents = null
       return
@@ -192,7 +228,11 @@ export class RuntimeSessionParents {
       ![...agents.values()].some((agent) => agent.id === before.id)
     const settled = store.settlePane(paneKey, now.id)
     const moved = continues && store.continueAs(before.id, now.id)
-    if (settled || moved || store.isLinked(now.id)) {
+    const keptRole = continues && store.roles.continueAs(before.id, now.id)
+    if (keptRole && store.roles.isManager(now.id)) {
+      this.onManagerCleared(now.id)
+    }
+    if (settled || moved || keptRole || store.isLinked(now.id) || store.roles.all().has(now.id)) {
       this.onChanged()
     }
   }
@@ -200,19 +240,24 @@ export class RuntimeSessionParents {
   private refresh(): void {
     const store = this.openStore()
     const records = readAgentSessionRecordStore()
-    const inputs = [store?.links(), records?.lineageRevision?.(), this.agentsRevision]
+    const inputs = [
+      store?.links(),
+      store?.roles.all(),
+      records?.lineageRevision?.(),
+      this.agentsRevision
+    ]
     if (inputs.every((input, index) => Object.is(input, this.builtFrom[index]))) {
       return
     }
     this.builtFrom = inputs
-    const next = this.nestingStore() ? this.build(store!) : {}
+    const next = this.usedStore() ? this.build(store!) : { byPaneKey: {}, managers: [] }
     if (!isDeepStrictEqual(next, this.published)) {
       this.published = next
       this.generation++
     }
   }
 
-  private build(store: SessionParentStore): SessionParentsByPaneKey {
+  private build(store: SessionParentStore): Published {
     const { parentOf, pendingByPane } = store.links()
     const chatPane = createCanonicalSessionPaneResolver(readAgentSessionRecordStore())
     const terminalPanes = new Map<string, string[]>()
@@ -230,13 +275,18 @@ export class RuntimeSessionParents {
     for (const [paneKey, parent] of pendingByPane) {
       nested[paneKey] = [parent, ...sessionAncestors(parent, parentOf)].flatMap(panesOf)
     }
-    return nested
+    return { byPaneKey: nested, managers: store.roles.managers().flatMap(panesOf) }
   }
 
-  private nestingStore(): SessionParentStore | null {
+  /** Null while no session is nested or has a role. */
+  private usedStore(): SessionParentStore | null {
     const store = this.openStore()
     const links = store?.links()
-    return links && (links.parentOf.size > 0 || links.pendingByPane.size > 0) ? store : null
+    return store &&
+      links &&
+      (links.parentOf.size > 0 || links.pendingByPane.size > 0 || store.roles.all().size > 0)
+      ? store
+      : null
   }
 
   private openStore(): SessionParentStore | null {
@@ -281,6 +331,9 @@ function terminalAgentOf(paneKey: string): NamedTerminalAgent | null {
   }
   return null
 }
+
+const sessionAt = ({ sessionId, paneKey }: SessionPlace): string | undefined =>
+  sessionId ?? (paneKey ? terminalAgentOf(paneKey)?.id : undefined)
 
 function readTerminalAgents(): Map<string, NamedTerminalAgent> {
   return new Map(

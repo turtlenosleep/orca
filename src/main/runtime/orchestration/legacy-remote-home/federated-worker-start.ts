@@ -115,9 +115,19 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
   const setupDecision = createsWorktree ? (params.setup ?? 'inherit') : 'not_applicable'
   const creationSetupSource = params.setup ? 'explicit_request' : 'orchestration_default'
   const runId = args.bindRunId()
+  // Another host's workspace is known here only by the selector that named it.
+  const remoteWorkspace = createsWorktree ? null : `${server.environmentId}:${worktree}`
   const started = db.workerStarts.createStartingWorkerDispatch({
     creator: startingDispatchCreator(runtime, params.from, args.callerSession, args.callerScope),
     maxDepth: runtime.getNestedWorkerMaxDepth(),
+    manager:
+      args.declared.managerMaxRunning === undefined
+        ? undefined
+        : {
+            maxRunning: args.declared.managerMaxRunning,
+            edits: args.declared.edits,
+            workspace: remoteWorkspace
+          },
     taskId: task?.id,
     taskSpec: params.spec,
     taskTitle: params.taskTitle,
@@ -138,7 +148,10 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
       launch: requestedLaunch,
       timeoutMs: budgets.readinessTimeoutMs,
       setup: setupDecision,
-      setupSource: createsWorktree ? creationSetupSource : 'existing_worktree'
+      setupSource: createsWorktree ? creationSetupSource : 'existing_worktree',
+      ...(args.declared.edits
+        ? { edits: args.declared.edits, managedWorkspace: remoteWorkspace }
+        : {})
     },
     runtimeEpoch: runtime.getRuntimeId(),
     mutationReceipt: orchestrationMutation,

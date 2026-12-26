@@ -2,19 +2,19 @@
 name: orchestration
 description: >-
   Run work in separate Orca worker agents and get their results back. Use when
-  the user invokes /orchestration, asks for Orca workers or supervision
-  (monitor, task DAGs, ask/reply, decision gates), or asks to split,
-  parallelize or fan out code changes across agents, worktrees or branches;
-  use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
-  Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
-  agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
-  with nothing expected back ("hand off", "handover", "give this to another
-  agent", "another worktree"), and for terminal control, shell commands,
-  worktree management, and reading or waiting on terminals.
+  the user invokes /orchestration, asks for Orca workers, a sub session or child
+  session (子 Session), or supervision (monitor, task DAGs, ask/reply, decision
+  gates), or asks to split, parallelize or fan out code changes across agents,
+  worktrees or branches; use Orca workers for those, not your own subagents.
+  Also use when Orca says this session is a manager, or when the work needs a
+  different agent (such as Codex from Claude) or its own Orca workspace: "Have
+  Codex review this and report back" means an Orca worker of that agent. Also
+  use when you are a dispatched worker (a prompt with Task and Dispatch IDs:
+  ask, worker_done). Otherwise searches, reads and research in your workspace
+  stay with your own subagents, even in parallel. Use `orca-cli` to hand work
+  off with nothing expected back ("hand off", "handover", "another worktree"),
+  and for terminal control, shell commands, worktree management, and reading or
+  waiting on terminals.
 ---
 
 # Orca orchestration
@@ -147,6 +147,38 @@ Never:
   `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
   output; both work for every worker.
 - Make checkouts yourself; let `worker-start` create a worker's workspace.
+
+## Child sessions and managers
+
+When the user asks for a sub session, a child session or a 子 Session, start a
+worker with `--worktree current --keep-open`, not one of your own subagents. It
+sits under your session in Orca's sidebar, reports like any worker, and then
+stays open for the user to read, continue or close.
+
+Orca tells you when the user makes this session a manager. Until it says that
+ended:
+
+- Answer simple questions, and anything you can settle by looking, yourself. For
+  real work, split it into tasks and start a child session for each one.
+- Every start in a shared workspace needs `--edits`: the files and folders the
+  task may change, relative to the workspace root and separated by commas, or
+  `none`. Name them narrowly. A worker in a new worktree needs none.
+
+  ```text
+  ORCA orchestration worker-start --environment local --worktree current --agent <agent> --edits src/api,docs/api.md --task-title "<title>" --spec-file <file>
+  ```
+
+- `manager_edits_overlap` and `manager_children_limit` mean nothing was started
+  and name the child to wait for. Start what you can, end your turn, and start
+  the rest when Orca wakes you with that child's report.
+- Accept a result only after you checked it against its task: read the changes,
+  and run the check that proves it. Send a fix to the same child
+  (`send --to dispatch:<dispatch_id>`); it keeps the paths it declared.
+- When all tasks have passed, sum up for the user: what each child did, the
+  evidence, what is still open. Child sessions stay open; don't release them.
+
+Make your own session a manager only when the user asks for it, with
+`ORCA agent role set manager`; `ORCA agent role rm` ends it.
 
 ## When Orca wakes you
 

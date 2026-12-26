@@ -67,6 +67,7 @@ export const createAgentStatusSlice: StateCreator<AppState, [], [], AgentStatusS
     runtimeAgentOrchestrationByPaneKey: {},
     remoteAgentOrchestrationByHost: {},
     sessionParentsByHost: {},
+    sessionManagersByHost: {},
     migrationUnsupportedByPtyId: {},
     agentStatusEpoch: 0,
     transientClearedAgentStatusConnectionIds: {},

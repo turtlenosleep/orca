@@ -6,6 +6,7 @@ import {
   AGENT_WAIT_MAX_MS
 } from '../agent-conversations/agent-conversation-contracts'
 import { isOrchestrationRetryRequestId } from '../orchestration/orchestration-retry-request-id'
+import { SESSION_ROLES } from '../session-hierarchy/session-manager'
 import { requiredString } from './rpc-param-primitives'
 
 // Not strict: a newer CLI's filters must not break an older host's list.
@@ -44,6 +45,14 @@ export const AgentPassOnParams = lazyZodSchema(() =>
     id: requiredString('Missing agent ID'),
     to: z.array(z.string().min(1).max(512)).min(1).max(100),
     text: requiredString('Missing message text')
+  })
+)
+
+/** Null takes the role back. */
+export const AgentSetRoleParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID'),
+    role: z.enum(SESSION_ROLES).nullable()
   })
 )
 

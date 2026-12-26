@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { PassOnMenuItems } from '../pass-on/PassOnMenuItems'
+import { SessionRoleMenuItem } from '../session-role/SessionRoleMenuItem'
 
 export function ThreadMenu({
   paneKey,
@@ -36,6 +37,7 @@ export function ThreadMenu({
       </ContextMenuTrigger>
       <ContextMenuContent>
         <PassOnMenuItems paneKey={paneKey} menuKind="context" />
+        <SessionRoleMenuItem paneKey={paneKey} menuKind="context" />
         {onToggle && (
           <>
             <ContextMenuItem onSelect={onToggle}>

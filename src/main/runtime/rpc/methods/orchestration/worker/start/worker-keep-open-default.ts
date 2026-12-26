@@ -66,7 +66,8 @@ export function startedForBot(
 export function withKeepOpenDefault<T>(
   runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'bots'>,
   worktree: string | undefined,
-  receipt: T
+  receipt: T,
+  manager: boolean
 ): T {
   if (!receipt || typeof receipt !== 'object' || !('dispatchId' in receipt)) {
     return receipt
@@ -75,11 +76,14 @@ export function withKeepOpenDefault<T>(
   if (typeof dispatchId !== 'string') {
     return receipt
   }
-  const keepOpenByDefault = workerKeepOpenByDefault(
-    runtime.getOrchestrationDb(),
-    worktree,
-    dispatchId,
-    (sessionId) => botOfSession(runtime.bots, sessionId) !== null
-  )
+  // A manager's child sessions stay for the user to read and close.
+  const keepOpenByDefault =
+    manager ||
+    workerKeepOpenByDefault(
+      runtime.getOrchestrationDb(),
+      worktree,
+      dispatchId,
+      (sessionId) => botOfSession(runtime.bots, sessionId) !== null
+    )
   return { ...receipt, keepOpenByDefault }
 }

@@ -17,6 +17,6 @@ export function applySessionParentsReply(
   if (reply && !reply.byPaneKey) {
     return
   }
-  current?.setSessionParents?.(LOCAL_EXECUTION_HOST_ID, reply?.byPaneKey ?? {})
+  current?.setSessionParents?.(LOCAL_EXECUTION_HOST_ID, reply?.byPaneKey ?? {}, reply?.managers)
   appliedRevision = reply?.revision
 }

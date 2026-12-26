@@ -164,7 +164,9 @@ async function readHost(environmentId: string, read: HostRead, attempt: number):
         isPlainRecord(result) ? result.sessionParents : undefined
       )
       if (!sessionParents || sessionParents.byPaneKey) {
-        useAppStore.getState().setSessionParents(hostId, sessionParents?.byPaneKey ?? {})
+        useAppStore
+          .getState()
+          .setSessionParents(hostId, sessionParents?.byPaneKey ?? {}, sessionParents?.managers)
         read.sessionParentsRevision = sessionParents?.revision
       }
       const revision = parseRevision(result)
