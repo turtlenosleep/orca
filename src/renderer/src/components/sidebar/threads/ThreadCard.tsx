@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react'
-import { Check, RotateCcw, ChevronRight } from 'lucide-react'
+import { Check, ChevronDown, RotateCcw, ChevronRight } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { RepoMark } from '@/components/repo/RepoMark'
@@ -16,6 +16,7 @@ import {
   threadAgentStateLabel
 } from '../../activity/threads/activity-thread-presentation'
 import type { SidebarThread as AgentPaneThread } from './thread-history'
+import type { ThreadNesting } from './thread-nesting'
 import type { AgentListStatus as ActivityThreadStatusId } from '../../../../../shared/agent-status/presentation/agent-list-status'
 
 export function ThreadDoneButton({
@@ -64,17 +65,96 @@ function ThreadStatusMark({ state, unread }: { state: ActivityThreadStatusId; un
   ) : null
 }
 
+const INDENT_PX = 14
+// Deeper levels keep this indent, so a title never runs out of room.
+const MAX_INDENTS = 6
+const NOT_NESTED: ThreadNesting = { depth: 0, childCount: 0, folded: false }
+
+function levelLabel(nesting: ThreadNesting | undefined, t: ReturnType<typeof useTranslate>) {
+  return nesting?.depth && t('threads.level', 'Level {{level}}', { level: nesting.depth + 1 })
+}
+
+function NestedCard({
+  depth = 0,
+  className,
+  children
+}: {
+  depth?: number
+  className: string
+  children: ReactNode
+}) {
+  const indents = Math.min(depth, MAX_INDENTS)
+  return (
+    <div className={className} style={{ marginLeft: indents * INDENT_PX }}>
+      {Array.from({ length: indents }, (_, index) => (
+        <span
+          key={index}
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 border-l border-worktree-sidebar-border"
+          style={{ left: (index - indents) * INDENT_PX + 8 }}
+        />
+      ))}
+      {children}
+    </div>
+  )
+}
+
+function ThreadChildrenToggle({
+  nesting: { childCount, folded, hidden } = NOT_NESTED,
+  onToggle
+}: {
+  nesting?: ThreadNesting
+  onToggle: () => void
+}) {
+  const t = useTranslate()
+  return childCount === 0 ? null : (
+    <>
+      {hidden && (
+        <span
+          aria-hidden
+          className="inline-flex shrink-0 items-center gap-0.5 text-2xs tabular-nums text-muted-foreground"
+        >
+          {hidden.state ? (
+            <ThreadStatusMark state={hidden.state} unread={hidden.unread} />
+          ) : (
+            hidden.unread && <ThreadStatusMark state="done" unread />
+          )}
+          +{childCount}
+        </span>
+      )}
+      <Button
+        variant="ghost-muted"
+        size="icon-xs"
+        className="pointer-events-auto -my-0.5"
+        aria-expanded={!folded}
+        aria-label={
+          folded
+            ? t('threads.showChildren', 'Show child threads ({{count}})', { count: childCount })
+            : t('threads.hideChildren', 'Hide child threads ({{count}})', { count: childCount })
+        }
+        onClick={onToggle}
+      >
+        <ChevronDown className={cn('size-3.5', folded && '-rotate-90')} />
+      </Button>
+    </>
+  )
+}
+
 export const ThreadCard = memo(function ThreadCard({
   thread,
   selected,
   action,
   home = false,
+  nesting,
+  onToggleChildren,
   open
 }: {
   thread: AgentPaneThread
   selected: boolean
   home?: boolean
   action?: ReactNode
+  nesting?: ThreadNesting
+  onToggleChildren?: (paneKey: string) => void
   open: (thread: AgentPaneThread) => void
 }) {
   const t = useTranslate()
@@ -120,7 +200,8 @@ export const ThreadCard = memo(function ThreadCard({
   const agent = formatAgentTypeLabel(thread.agentType)
   const showState = !pending && state !== 'idle'
   return (
-    <div
+    <NestedCard
+      depth={nesting?.depth}
       className={cn(
         'group/thread worktree-agent-row-hover relative rounded-md text-[13px]',
         selected && 'bg-worktree-sidebar-accent'
@@ -134,7 +215,9 @@ export const ThreadCard = memo(function ThreadCard({
             data-thread-target=""
             aria-current={selected || undefined}
             data-current={selected || undefined}
-            aria-label={[taskTitle, agent, location, label].filter(Boolean).join(', ')}
+            aria-label={[taskTitle, levelLabel(nesting, t), agent, location, label]
+              .filter(Boolean)
+              .join(', ')}
             onClick={() => open(thread)}
             className="absolute inset-0 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
           />
@@ -195,6 +278,11 @@ export const ThreadCard = memo(function ThreadCard({
               {taskTitle}
             </span>
             {action}
+            {/* After the hover-only action, so the action never slides under a click on the chevron. */}
+            <ThreadChildrenToggle
+              nesting={nesting}
+              onToggle={() => onToggleChildren?.(thread.paneKey)}
+            />
             {showTime && (
               <span
                 aria-hidden
@@ -220,7 +308,7 @@ export const ThreadCard = memo(function ThreadCard({
           )}
         </div>
       </div>
-    </div>
+    </NestedCard>
   )
 })
 

@@ -105,6 +105,8 @@ type Props = {
   hideExpand?: boolean
   /** Reuse the row's hover tint to show the focused terminal pane's agent. */
   isFocusedPane?: boolean
+  /** Names the parent session when it is in another workspace. */
+  parentMark?: React.ReactNode
   // Why: inline-card orchestration rows can fold their child agents.
   childAgentCount?: number
   childAgentsExpanded?: boolean
@@ -130,6 +132,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   hideIdentityIcon = false,
   hideExpand = false,
   isFocusedPane = false,
+  parentMark,
   childAgentCount,
   childAgentsExpanded = false,
   collapsedChildAgentsState,
@@ -366,6 +369,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           // Why: title and chip split only what the fixed controls leave, so neither can push out the Send button.
           <span className="flex min-w-0 flex-1 items-center gap-1.5">
             {label}
+            {parentMark}
             {childCountBadge}
             <span
               className="min-w-0 max-w-24 truncate font-mono text-3xs text-muted-foreground/70"
@@ -377,6 +381,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         ) : (
           <>
             {label}
+            {parentMark}
             {childCountBadge}
           </>
         )}

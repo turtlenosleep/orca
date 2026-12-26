@@ -12,6 +12,7 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import { useWorktreeAgentDisplay } from './use-worktree-agent-display'
 import { cn } from '@/lib/class-names'
 import { useFocusedAgentPaneKey } from './focused-agent-row-highlight'
+import { useHoldsFocusedPane } from './use-holds-focused-pane'
 import { CompactAgentExpansion } from './worktree-card-compact-agents'
 import { CompactAgentRow } from './worktree-card-compact-agent-row'
 import { revealCompactAgentCard } from '../../worktree-list/navigation/worktree-sidebar-reveal'
@@ -24,6 +25,8 @@ import {
 } from './use-worktree-agent-send-targets'
 import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
+import { useCardSessionLinks } from './cross-workspace-session-links'
+import { LinkedSessionRows, useLinkedBranch } from './linked-session-branch'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 
@@ -133,6 +136,7 @@ function WorktreeCardAgentsBody({
     [send]
   )
   const { toggleLineageParent: toggleLineage, toggleIdleChildGroup: toggleIdle } = expansion
+  const links = useCardSessionLinks(executionHostId)
   const compact = display.agentActivityDisplayMode === 'compact'
   const now = useNow(30_000, !compact)
   const context = useMemo(
@@ -144,6 +148,7 @@ function WorktreeCardAgentsBody({
       focusedPaneKey,
       onActivate,
       onDismiss,
+      links,
       targets,
       onSend,
       toggleLineage,
@@ -158,6 +163,7 @@ function WorktreeCardAgentsBody({
       focusedPaneKey,
       onActivate,
       onDismiss,
+      links,
       targets,
       onSend,
       toggleLineage,
@@ -248,25 +254,11 @@ const AgentBranch = React.memo(function AgentBranch({
     `children\0${paneKey}`,
     useCallback((p) => p.display.children(paneKey), [paneKey])
   )
-  const focusedDescendant = useAgentPresentation(
-    `children\0${paneKey}`,
-    useCallback(
-      (p) => {
-        const seen = new Set<string>()
-        for (
-          let key = context.focusedPaneKey;
-          key && !seen.has(key);
-          key = p.row(key)?.lineage?.parentPaneKey ?? null
-        ) {
-          if (key === paneKey) {
-            return true
-          }
-          seen.add(key)
-        }
-        return false
-      },
-      [context.focusedPaneKey, paneKey]
-    )
+  const focusedDescendant = useHoldsFocusedPane(paneKey, context.focusedPaneKey)
+  const { linked, childCount, nestsSessions, signal, parentMark } = useLinkedBranch(
+    paneKey,
+    children,
+    context
   )
   const acknowledgedAt = useAppStoreEntry('acknowledgedAgentsByPaneKey', paneKey) ?? 0
   const t = useTranslate()
@@ -276,10 +268,10 @@ const AgentBranch = React.memo(function AgentBranch({
   const compact = context.agentActivityDisplayMode === 'compact',
     expanded =
       Boolean(context.targets) ||
-      (children.nestsSessions
+      (nestsSessions
         ? !context.expansion.collapsedSessionParents?.has(paneKey)
         : context.expansion.expandedLineageParents.has(paneKey))
-  const hasChildren = children.keys.length > 0,
+  const hasChildren = childCount > 0,
     idleExpanded = context.expansion.expandedIdleChildGroups.has(paneKey)
   const target = context.targets
     ? (context.targets.get(paneKey) ?? {
@@ -295,12 +287,13 @@ const AgentBranch = React.memo(function AgentBranch({
     showModel: context.showAgentModels,
     isUnvisited: isAgentRowUnvisited(row, acknowledgedAt),
     onActivate: context.onActivate,
-    childAgentCount: hasChildren ? children.keys.length : undefined,
+    parentMark,
+    childAgentCount: hasChildren ? childCount : undefined,
     childAgentsExpanded: expanded,
-    collapsedChildAgentsState: hasChildren && !expanded ? children.signal : undefined,
+    collapsedChildAgentsState: hasChildren && !expanded ? signal : undefined,
     onToggleChildAgents:
       hasChildren && !context.targets
-        ? () => context.toggleLineage(paneKey, children.nestsSessions)
+        ? () => context.toggleLineage(paneKey, nestsSessions)
         : undefined,
     isFocusedPane: paneKey === context.focusedPaneKey || (!expanded && focusedDescendant),
     sendTargetStatus: target?.status,
@@ -311,6 +304,7 @@ const AgentBranch = React.memo(function AgentBranch({
     <AgentBranchChildren
       row={row}
       childState={children}
+      linked={linked}
       context={context}
       timerActive={timerActive && expanded}
       idleExpanded={idleExpanded}
@@ -354,12 +348,14 @@ const AgentBranchChildren = React.memo(
   function AgentBranchChildren({
     row,
     childState: children,
+    linked,
     context,
     timerActive,
     idleExpanded
   }: {
     row: AgentRow
     childState: AgentChildren
+    linked: readonly string[]
     context: BranchContext
     timerActive: boolean
     idleExpanded: boolean
@@ -392,6 +388,7 @@ const AgentBranchChildren = React.memo(
             ) : null}
           </>
         ) : null}
+        <LinkedSessionRows paneKeys={linked} parent={row} context={context} />
       </>
     )
   },
@@ -399,6 +396,7 @@ const AgentBranchChildren = React.memo(
     before.row.paneKey === after.row.paneKey &&
     before.row.lineage === after.row.lineage &&
     before.childState === after.childState &&
+    before.linked === after.linked &&
     before.context === after.context &&
     before.timerActive === after.timerActive &&
     before.idleExpanded === after.idleExpanded

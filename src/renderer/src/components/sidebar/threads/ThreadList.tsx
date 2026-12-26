@@ -1,4 +1,6 @@
 import { useThreadOrder } from './use-thread-order'
+import { useNestedThreads } from './use-nested-threads'
+import type { ThreadNesting } from './thread-nesting'
 import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useComposedRefs } from 'radix-ui/internal'
 import { VirtualizedList } from '@/components/ui/virtualized-list'
@@ -7,6 +9,7 @@ import type { SidebarThread } from './thread-history'
 import { cn } from '@/lib/class-names'
 
 const DONE_HEADER_HEIGHT_PX = 36 // h-7 plus pt-2
+const noThreads: readonly SidebarThread[] = []
 const threadKey = (thread: SidebarThread | string) =>
   typeof thread === 'string' ? thread : thread.paneKey
 
@@ -22,7 +25,11 @@ export function ThreadList({
   doneThreads: readonly SidebarThread[]
   closed?: { threads: readonly SidebarThread[]; doneThreads: readonly SidebarThread[] }
   selectedKey?: string
-  renderRow: (thread: SidebarThread) => ReactNode
+  renderRow: (
+    thread: SidebarThread,
+    nesting?: ThreadNesting,
+    onToggleChildren?: (paneKey: string) => void
+  ) => ReactNode
   listRef?: Ref<HTMLDivElement>
 }) {
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
@@ -32,10 +39,13 @@ export function ThreadList({
   const savedTop = useRef<number | null>(null)
   const count = doneThreads.length + (closed?.doneThreads.length ?? 0)
   const hasDone = count > 0
-  const openOrder = useThreadOrder(threads, closed?.threads)
+  const shownDone = expanded ? doneThreads : noThreads
+  const nested = useNestedThreads(threads, shownDone, selectedKey)
+  const openOrder = useThreadOrder(threads, closed?.threads, nested.open)
   const doneOrder = useThreadOrder(
-    expanded ? doneThreads : [],
-    expanded ? closed?.doneThreads : undefined
+    shownDone,
+    expanded ? closed?.doneThreads : undefined,
+    nested.done
   )
   if (!hasDone && expanded) {
     setExpanded(false)
@@ -52,22 +62,25 @@ export function ThreadList({
     }
   }, [expanded, hasDone, scroller])
 
-  const list = ({ rows, current }: ReturnType<typeof useThreadOrder>, done = false) => (
-    <VirtualizedList
-      rows={rows}
-      getRowKey={threadKey}
-      activeRowKey={selectedKey}
-      revealActiveRowOnKeyChangeOnly
-      scrollElement={scroller}
-      scrollPaddingStart={done ? DONE_HEADER_HEIGHT_PX : 0}
-      scrollPaddingEnd={done ? 0 : DONE_HEADER_HEIGHT_PX}
-      estimateRowHeightPx={50}
-      renderRow={(row) => {
-        const thread = typeof row === 'string' ? current.get(row) : row
-        return thread ? renderRow(thread) : null
-      }}
-    />
-  )
+  const list = ({ rows, current }: ReturnType<typeof useThreadOrder>, done = false) => {
+    const nesting = (done ? nested.done : nested.open)?.nesting
+    return (
+      <VirtualizedList
+        rows={rows}
+        getRowKey={threadKey}
+        activeRowKey={selectedKey}
+        revealActiveRowOnKeyChangeOnly
+        scrollElement={scroller}
+        scrollPaddingStart={done ? DONE_HEADER_HEIGHT_PX : 0}
+        scrollPaddingEnd={done ? 0 : DONE_HEADER_HEIGHT_PX}
+        estimateRowHeightPx={50}
+        renderRow={(row) => {
+          const thread = typeof row === 'string' ? current.get(row) : row
+          return thread ? renderRow(thread, nesting?.get(thread.paneKey), nested.toggle) : null
+        }}
+      />
+    )
+  }
   return (
     <div ref={ref} className="worktree-sidebar-scrollbar min-h-0 scroll-py-9 overflow-y-auto pl-1">
       <div ref={active}>{list(openOrder)}</div>

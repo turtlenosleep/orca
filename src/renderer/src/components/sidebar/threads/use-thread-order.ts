@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
+import type { NestedThreads } from './thread-nesting'
 import type { SidebarThread } from './thread-record'
 
 const empty: readonly SidebarThread[] = []
@@ -23,13 +24,18 @@ function rank(closed: readonly SidebarThread[], timestamp: number) {
 }
 
 // Keep virtualizer keys and measurements stable when a ping changes content but not order.
-export function useThreadOrder(openRows: readonly SidebarThread[], savedRows = empty) {
-  const live = useMemo(() => openRows.toSorted(newest), [openRows])
+export function useThreadOrder(
+  openRows: readonly SidebarThread[],
+  savedRows = empty,
+  nested: NestedThreads | null = null
+) {
+  const live = useMemo(() => nested?.rows ?? openRows.toSorted(newest), [nested, openRows])
   const closed = useMemo(() => savedRows.toSorted(newest), [savedRows])
   const current = useMemo(() => new Map(live.map((row) => [row.paneKey, row])), [live])
   const keys = useShallow((rows: typeof live) => rows.map((row) => row.paneKey))(live)
   const ranks = useShallow((rows: typeof live) =>
-    rows.map((row) => rank(closed, row.latestTimestamp))
+    // A group shares one rank, so no closed thread lands between a parent and its children.
+    rows.map((row) => rank(closed, nested?.groupTimes.get(row.paneKey) ?? row.latestTimestamp))
   )(live)
   const rows = useMemo(() => {
     const ordered: (SidebarThread | string)[] = []

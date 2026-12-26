@@ -334,7 +334,7 @@ export default function SidebarThreads({
           threads={threads}
           doneThreads={doneThreads}
           selectedKey={selectedKey}
-          renderRow={(thread) => {
+          renderRow={(thread, nesting, onToggleChildren) => {
             const record = history.records.get(thread.paneKey)
             const groupId = projectGroupIdFromRepoId(thread.worktree.repoId)
             const home = groupId?.startsWith(THREAD_HOME_GROUP_PREFIX)
@@ -357,7 +357,9 @@ export default function SidebarThreads({
                 key={thread.paneKey}
                 thread={thread}
                 home={home}
-                selected={selectedKey === thread.paneKey}
+                selected={selectedKey === thread.paneKey || !!nesting?.hidden?.selected}
+                nesting={nesting}
+                onToggleChildren={onToggleChildren}
                 open={open}
                 action={
                   canToggle ? (

@@ -27175,7 +27175,10 @@
         "nestedCount": "{{agentType}} - 子 Session：{{count}}",
         "parentNotReady": "這個代理程式還沒回報它的 Session。先傳一則訊息給它，再試一次。",
         "hostTooOld": "請先更新此工作區所在主機上的 Orca，才能新增子 Session。",
-        "failed": "無法新增子 Session。"
+        "failed": "無法新增子 Session。",
+        "linked": "{{name}}，位於 {{workspace}}",
+        "linkedParent": "上層是 {{name}}，位於 {{workspace}}",
+        "openParent": "前往父層"
       },
       "agentRowMenu": {
         "open": "開啟",
@@ -36622,7 +36625,10 @@
     "projectName": "專案名稱",
     "agentIcon": "代理程式圖示",
     "timestamp": "上次活動時間",
-    "status": "狀態指示器"
+    "status": "狀態指示器",
+    "showChildren": "顯示子討論串（{{count}}）",
+    "hideChildren": "收合子討論串（{{count}}）",
+    "level": "第 {{level}} 層"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL 發行版「{{distro}}」未在執行。",

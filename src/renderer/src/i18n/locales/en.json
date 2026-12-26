@@ -27260,7 +27260,10 @@
         "nestedCount": "{{agentType}} - child sessions: {{count}}",
         "parentNotReady": "This agent hasn't reported its session yet. Send it a message, then try again.",
         "hostTooOld": "Update Orca on this workspace's host to add child sessions.",
-        "failed": "Couldn't add a child session."
+        "failed": "Couldn't add a child session.",
+        "linked": "{{name}}, in {{workspace}}",
+        "linkedParent": "Child of {{name}}, in {{workspace}}",
+        "openParent": "Go to Parent Session"
       },
       "agentRowMenu": {
         "open": "Open",
@@ -36690,7 +36693,10 @@
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator"
+    "status": "Status indicator",
+    "showChildren": "Show child threads ({{count}})",
+    "hideChildren": "Hide child threads ({{count}})",
+    "level": "Level {{level}}"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",

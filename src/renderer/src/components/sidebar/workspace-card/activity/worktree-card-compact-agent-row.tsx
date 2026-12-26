@@ -134,6 +134,8 @@ type CompactAgentRowProps = {
   onSendTargetClick?: (paneKey: string) => void
   childAgentCount?: number
   childAgentsExpanded?: boolean
+  /** Names the parent session when it is in another workspace. */
+  parentMark?: React.ReactNode
   // Shown beside the collapsed count so hidden sub-agent work stays visible.
   collapsedChildAgentsState?: AgentDotState
   onToggleChildAgents?: () => void
@@ -152,6 +154,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   sendTargetStatus,
   sendTargetDisabledReason,
   onSendTargetClick,
+  parentMark,
   childAgentCount,
   childAgentsExpanded = false,
   collapsedChildAgentsState,
@@ -255,6 +258,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   // Per-row extras sit left of the model chip so the chip and timestamp stay aligned columns.
   const rowBadges = (
     <>
+      {parentMark}
       {hasChildDisclosure && !childAgentsExpanded && (
         <span
           className={cn(

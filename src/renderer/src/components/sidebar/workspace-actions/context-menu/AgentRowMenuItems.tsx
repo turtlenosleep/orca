@@ -16,6 +16,7 @@ import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMe
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 import { NewChildSessionMenuItem } from './NewChildSessionMenuItem'
+import { OpenParentSessionMenuItem } from './OpenParentSessionMenuItem'
 
 export function AgentRowAwareMenuContent({
   agentRow,
@@ -109,6 +110,7 @@ function AgentRowMenuItems({
         <SquareArrowOutUpRight className="size-3.5" />
         {t('components.sidebar.agentRowMenu.open', 'Open')}
       </DropdownMenuItem>
+      <OpenParentSessionMenuItem paneKey={agent.paneKey} />
       <NewChildSessionMenuItem agent={agent} worktreeId={worktreeId} />
       {markable ? (
         <DropdownMenuItem
