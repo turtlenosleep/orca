@@ -11,20 +11,17 @@ import {
 import type { RuntimeOrchestration } from '../orchestration/runtime-orchestration-contract'
 import { environmentStoreWriteCount } from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
 import type { AgentSenderPrincipal } from '../agent-senders/agent-sender-principals'
-import {
-  sessionParentsOf,
-  type SessionParentsHost
-} from '../session-parents/runtime-session-parents'
+import type { RuntimeSessionParents } from '../session-parents/runtime-session-parents'
 
 type SenderHost = Pick<
   RuntimeOrchestration,
   'getExistingOrchestrationDb' | 'resolveOrchestrationWorkerServer'
-> &
-  SessionParentsHost
+>
 
 export function createRuntimeAgentProjections(
   host: SenderHost,
-  dependencies: RuntimeAgentOrchestrationDependencies & TerminalHandleAccess
+  dependencies: RuntimeAgentOrchestrationDependencies & TerminalHandleAccess,
+  sessionParents: RuntimeSessionParents
 ) {
   let historyChecked = false
   let peerKey: () => string | null = () => null
@@ -85,7 +82,7 @@ export function createRuntimeAgentProjections(
       readInputs: createOrchestrationReplyInputs(dependencies)
     }),
     senders,
-    sessionParents: sessionParentsOf(host),
+    sessionParents,
     readPeerFingerprint,
     /** The RPC server owns the pairing key clients authenticate this host by. */
     setPeerKey: (read: () => string | null) => {

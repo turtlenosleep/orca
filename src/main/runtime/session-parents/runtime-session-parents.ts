@@ -20,15 +20,19 @@ import { resolveOrchestrationParty } from '../orchestration/addressing/orchestra
 import { createChatOrcaSessionIdResolver } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { structuredAgentSessionIdFromTabId } from '../../../shared/agent-session/view/structured-agent-session-tab-id'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { RuntimeKey } from '../construction/runtime-key'
+import type { RuntimeOrchestration } from '../orchestration/runtime-orchestration-contract'
+import type { TerminalRecords } from '../terminal/records/terminal-records-contract'
 
-export type SessionParentsHost = Pick<
-  OrcaRuntimeService,
-  | 'openedOrchestrationDb'
-  | 'getExistingOrchestrationDbForReceipts'
-  | 'getOrchestrationDbForReceipts'
-  | 'getLiveTerminalPaneKey'
->
+type SessionParentsParts = {
+  orchestration: Pick<
+    RuntimeOrchestration,
+    'openedDb' | 'getExistingOrchestrationDbForReceipts' | 'getOrchestrationDbForReceipts'
+  >
+  records: Pick<TerminalRecords, 'getLiveTerminalPaneKey'>
+}
+
+export type SessionParentsHost = RuntimeKey & { readonly parts: SessionParentsParts }
 
 type NamedTerminalAgent = { id: string; agent: string | undefined; ended: boolean }
 
@@ -47,7 +51,7 @@ export class RuntimeSessionParents {
   private agentsRevision = 0
   private nextOpenAt = 0
 
-  constructor(private readonly host: SessionParentsHost) {}
+  constructor(private readonly parts: SessionParentsParts) {}
 
   reply(base: string | undefined): SessionParentsReply | undefined {
     this.refresh()
@@ -87,7 +91,7 @@ export class RuntimeSessionParents {
   /** The session a mail address reaches now; undefined for a party that is no session. */
   readonly sessionOfAddress = (address: string, paneKey?: string): string | undefined => {
     try {
-      const db = this.host.openedOrchestrationDb()
+      const db = this.parts.orchestration.openedDb
       const run = address.startsWith('run:') ? db?.runs.getRun(address.slice(4)) : undefined
       const party = run
         ? {
@@ -99,7 +103,7 @@ export class RuntimeSessionParents {
       const pane =
         paneKey ??
         party.paneKey ??
-        (party.terminalHandle && this.host.getLiveTerminalPaneKey(party.terminalHandle))
+        (party.terminalHandle && this.parts.records.getLiveTerminalPaneKey(party.terminalHandle))
       return party.orcaSessionId ?? (pane ? this.sessionOfPane(pane) : undefined)
     } catch {
       // A party this host can no longer resolve is nobody's parent or child.
@@ -114,7 +118,7 @@ export class RuntimeSessionParents {
     owesResult = false
   ): Promise<() => void> {
     await orchestrationDbClassLoading()
-    const store = this.host.getOrchestrationDbForReceipts().sessionParents
+    const store = this.parts.orchestration.getOrchestrationDbForReceipts().sessionParents
     if (outcome.kind === 'terminal' && !outcome.paneKey) {
       throw new Error('The launched terminal has no pane to nest.')
     }
@@ -244,13 +248,13 @@ export class RuntimeSessionParents {
   }
 
   private openDb(): OrchestrationDb | null {
-    const opened = this.host.openedOrchestrationDb()
+    const opened = this.parts.orchestration.openedDb
     if (opened || Date.now() < this.nextOpenAt) {
       return opened
     }
     this.nextOpenAt = Date.now() + OPEN_RETRY_MS
     try {
-      return this.host.getExistingOrchestrationDbForReceipts()
+      return this.parts.orchestration.getExistingOrchestrationDbForReceipts()
     } catch (error) {
       console.warn('[session-parents] nested sessions are unavailable', error)
       return null
@@ -287,13 +291,19 @@ function readTerminalAgents(): Map<string, NamedTerminalAgent> {
   )
 }
 
-const byRuntime = new WeakMap<SessionParentsHost, RuntimeSessionParents>()
+const byRuntime = new WeakMap<RuntimeKey, RuntimeSessionParents>()
 
-export function sessionParentsOf(runtime: SessionParentsHost): RuntimeSessionParents {
+export function sessionParentsFor(
+  runtime: RuntimeKey,
+  parts: SessionParentsParts
+): RuntimeSessionParents {
   let parents = byRuntime.get(runtime)
   if (!parents) {
-    parents = new RuntimeSessionParents(runtime)
+    parents = new RuntimeSessionParents(parts)
     byRuntime.set(runtime, parents)
   }
   return parents
 }
+
+export const sessionParentsOf = (runtime: SessionParentsHost): RuntimeSessionParents =>
+  sessionParentsFor(runtime, runtime.parts)

@@ -47,7 +47,7 @@ export function chatState(
   if (!store || !record) {
     return undefined
   }
-  const reach = structuredSessionMailReach(store, record, runtime.openedOrchestrationDb())
+  const reach = structuredSessionMailReach(store, record, runtime.parts.orchestration.openedDb)
   return reach.kind === 'reachable' ? 'open' : reach.kind === 'ended' ? 'closed' : 'unknown'
 }
 

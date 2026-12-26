@@ -45,6 +45,12 @@ function parentRows(
   return found
 }
 
+const leaves: ThreadNesting[] = []
+
+/** One object per level, so an update elsewhere leaves a memoized row alone. */
+const leafAt = (depth: number): ThreadNesting =>
+  (leaves[depth] ??= { depth, childCount: 0, folded: false })
+
 /** Orders open threads as groups, newest first; null while none is nested. */
 export function nestThreads(
   threads: readonly SidebarThread[],
@@ -87,12 +93,17 @@ export function nestThreads(
     const isFolded = children.length > 0 && folded.has(row.paneKey)
     rows.push(row.thread)
     groupTimes.set(row.paneKey, groupTime)
-    nesting.set(row.paneKey, {
-      depth,
-      childCount: children.length,
-      folded: isFolded,
-      ...(isFolded && { hidden: summarize(descendants(row), selectedKey) })
-    })
+    nesting.set(
+      row.paneKey,
+      children.length === 0
+        ? leafAt(depth)
+        : {
+            depth,
+            childCount: children.length,
+            folded: isFolded,
+            ...(isFolded && { hidden: summarize(descendants(row), selectedKey) })
+          }
+    )
     if (!isFolded) {
       children.toSorted(newest).forEach((child) => list(child, depth + 1, groupTime))
     }
