@@ -1034,6 +1034,7 @@ import {
   GitRebaseFromBase,
   GitRemoteCommitUrl,
   GitRemoteFileUrl,
+  GitRetryStaleBase,
   GitSwitchBranch,
   GitTargetedRemote,
   GitUpstreamStatusParams
@@ -2028,6 +2029,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.remoteCommitUrl': GitRemoteCommitUrl,
   'git.remoteFileUrl': GitRemoteFileUrl,
   'git.resolveConflict': GitResolveConflict,
+  'git.retryStaleBase': GitRetryStaleBase,
   'git.revert': GitCommitAction,
   'git.sequencerAbort': GitSequencer,
   'git.sequencerContinue': GitSequencer,

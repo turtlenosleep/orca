@@ -1632,6 +1632,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'git.retryStaleBase': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.revert': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerAbort': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerContinue': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
