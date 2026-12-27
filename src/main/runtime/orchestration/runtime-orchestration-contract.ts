@@ -164,7 +164,6 @@ export const RUNTIME_ORCHESTRATION_API = [
   'ensureOrchestrationFederationRelay',
   'getExistingOrchestrationDb',
   'getExistingOrchestrationDbForReceipts',
-  'getManagerMaxRunningChildren',
   'getNestedWorkerMaxDepth',
   'getOrchestrationCompatibilityHostId',
   'getOrchestrationDb',

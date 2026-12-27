@@ -93,7 +93,9 @@ function mailTerminalManager(
       subject: isManager
         ? "This session is a manager: read the manager's rules"
         : 'This session is no longer a manager',
-      body: isManager ? managerBrief(runtime.getManagerMaxRunningChildren()) : MANAGER_ENDED_BRIEF
+      body: isManager
+        ? managerBrief(runtime.parts.orchestration.getManagerMaxRunningChildren())
+        : MANAGER_ENDED_BRIEF
     })
     runtime.notifyMessageArrived(message.to_handle, message.type)
   } catch (error) {

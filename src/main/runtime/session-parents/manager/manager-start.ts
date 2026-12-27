@@ -42,7 +42,9 @@ export function declareWorkerEdits(
   followUpOf: string | undefined
 ): DeclaredEdits {
   const manager = isManagerCreator(runtime, resolveCreator)
-  const managerMaxRunning = manager ? runtime.getManagerMaxRunningChildren() : undefined
+  const managerMaxRunning = manager
+    ? runtime.parts.orchestration.getManagerMaxRunningChildren()
+    : undefined
   if (params.edits !== undefined) {
     const parsed = parseDeclaredEdits(params.edits)
     if ('invalid' in parsed) {
