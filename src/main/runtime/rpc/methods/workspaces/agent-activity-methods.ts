@@ -76,7 +76,7 @@ async function applyOrMarkWithoutWindow(
   context: Parameters<typeof callerActivityMarks>[0] & {
     runtime: {
       applyAgentPaneActivity: (change: AgentPaneActivityChange) => Promise<void>
-      agentList: { noteFallback: (patch: ActivityMarkPatch) => void }
+      parts: { events: { agentList: { noteFallback: (patch: ActivityMarkPatch) => void } } }
     }
   },
   change: AgentPaneActivityChange,
@@ -109,7 +109,7 @@ async function applyOrMarkWithoutWindow(
     }
     registry.apply(patch)
     // The window's verdicts predate this: worktree.ps shows it over them until the window publishes these panes.
-    runtime.agentList.noteFallback(patch)
+    runtime.parts.events.agentList.noteFallback(patch)
   }
 }
 
@@ -289,7 +289,7 @@ export const AGENT_ACTIVITY_METHODS = [
     handler: async (params, { runtime }): Promise<AgentActivityOrchestrationResult> => {
       const sessionParents = sessionParentsOf(runtime).reply(params.sessionParentsSince)
       return {
-        ...runtime.readAgentOrchestrationSince(params.sinceRevision),
+        ...runtime.parts.crew.readAgentOrchestrationSince(params.sinceRevision),
         ...(sessionParents ? { sessionParents } : {})
       }
     }

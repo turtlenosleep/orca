@@ -93,6 +93,10 @@ export const SESSION_RELATIVES_RUNTIME_CAPABILITY = 'agent.relatives.v1' as cons
 // Host-advertised: keeps a session's manager role (`agent.setRole`) and limits what a manager starts.
 export const SESSION_ROLES_RUNTIME_CAPABILITY = 'agent.roles.v1' as const
 
+// The host checks an Antigravity effort against its own listing; older hosts drop levels outside the built-in list.
+export const AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY =
+  'agent.launch.antigravity-listed-effort.v1' as const
+
 export const AGENT_LAUNCH_RUNTIME_CAPABILITIES = [
   AGENT_LAUNCH_CHAT_OPTIONS_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SETTINGS_CAPABILITY,
@@ -117,5 +121,6 @@ export const AGENT_LAUNCH_RUNTIME_CAPABILITIES = [
   AGENT_LAUNCH_DRAFT_PROMPT_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PARENT_RUNTIME_CAPABILITY,
   SESSION_RELATIVES_RUNTIME_CAPABILITY,
-  SESSION_ROLES_RUNTIME_CAPABILITY
+  SESSION_ROLES_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY
 ] as const

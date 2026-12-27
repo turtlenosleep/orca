@@ -64,7 +64,7 @@ export async function passOnToRelatives(
   const from = await resolveAgentConversation(runtime, request.id)
   const resolved = await Promise.all(request.to.map((id) => resolveAgentConversation(runtime, id)))
   const targets = [...new Set(resolved.map(({ orcaSessionId }) => orcaSessionId))]
-  const [place] = await agentConversationPlaces(runtime, from)
+  const [place] = await agentConversationPlaces(runtime, runtime.parts.sessions, from)
   const sender = openSessionAddress(runtime, from.orcaSessionId)
   const { parent, children } = sessionRelatives(runtime, from.orcaSessionId)
   const toChildren = targets.every((id) => children.includes(id))

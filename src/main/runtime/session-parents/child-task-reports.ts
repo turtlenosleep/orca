@@ -188,7 +188,8 @@ export class ChildTaskReports {
 
   private paneExists({ paneKey, worktreeId }: SeenTerminal): boolean {
     const pane = parsePaneKey(paneKey)
-    const session = worktreeId && this.runtime.getWorkspaceSessionForWorktree(worktreeId)
+    const session =
+      worktreeId && this.runtime.parts.sessions.getWorkspaceSessionForWorktree(worktreeId)
     if (!pane || !session) {
       return true
     }
@@ -212,7 +213,11 @@ export class ChildTaskReports {
     if (!this.names.has(sessionId) && parsePaneKey(sessionId) === null) {
       try {
         const resolved = await resolveAgentConversation(this.runtime, sessionId)
-        const [place] = await agentConversationPlaces(this.runtime, resolved)
+        const [place] = await agentConversationPlaces(
+          this.runtime,
+          this.runtime.parts.sessions,
+          resolved
+        )
         if (place?.title) {
           this.names.set(sessionId, place.title)
         }

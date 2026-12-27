@@ -48,7 +48,7 @@ export async function listSessionRoles(runtime: OrcaRuntimeService): Promise<Ses
   return Promise.all(
     managers.map(async (orcaSessionId): Promise<SessionRoleRow> => {
       const place = await resolveAgentConversation(runtime, orcaSessionId)
-        .then((resolved) => agentConversationPlaces(runtime, resolved))
+        .then((resolved) => agentConversationPlaces(runtime, runtime.parts.sessions, resolved))
         .then(([first]) => first)
         .catch(() => undefined)
       return {

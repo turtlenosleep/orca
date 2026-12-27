@@ -53,6 +53,7 @@ export const ORCHESTRATION_SEND_METHODS = [
     },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SendParams,
     replay: replayAcceptedSend,
     handler: withRelativeMail(withPeerMailSend, async (params, context) => {

@@ -15,6 +15,7 @@ import {
   assertWorkerFollowUpUnclaimed,
   takeFollowUpMail
 } from '../dispatch-context/worker-follow-up-lineage'
+import { assertAnswerContinuesWorker } from '../dispatch-context/answered-worker-continuation'
 import { requireRetainedWorkerTerminal } from '../worker-terminal/worker-terminal-transfer'
 import { assertManagerMayStart } from './manager-start-limits'
 import type { StartingWorkerDispatchParams } from './starting-worker-dispatch-params'
@@ -58,6 +59,13 @@ export class WorkerStartStore extends OrchestrationStore {
       try {
         if (params.followUpOf) {
           assertWorkerFollowUpUnclaimed(this.orchestration, params.followUpOf)
+          if (params.answersDispatch) {
+            assertAnswerContinuesWorker(
+              this.orchestration,
+              params.followUpOf,
+              params.answersDispatch
+            )
+          }
         }
         if (params.manager) {
           assertManagerMayStart(this.orchestration, params.creator, params.manager)
