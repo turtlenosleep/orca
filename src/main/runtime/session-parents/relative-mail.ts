@@ -1,7 +1,7 @@
 import {
   AGENT_CONVERSATION_REFUSAL_CODES as CODES,
   type AgentPassOnResult
-} from '../../../shared/agent-conversations/agent-conversation-contracts'
+} from '#shared/agent-conversations/agent-conversation-contracts'
 import { resolveAgentConversation } from '../agent-conversations/agent-conversation-address'
 import { agentConversationPlaces } from '../agent-conversations/agent-conversation-list'
 import { AgentConversationRefusal } from '../agent-conversations/agent-conversation-refusal'

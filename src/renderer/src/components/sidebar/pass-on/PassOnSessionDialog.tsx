@@ -29,7 +29,7 @@ import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboar
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useSessionName } from '../workspace-card/activity/use-session-name'
 import { readPassOnModalData, type PassOnDirection } from './pass-on-modal-data'
 

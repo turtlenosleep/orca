@@ -19,15 +19,12 @@ export class SessionRoles {
   constructor(private readonly db: Database.Database) {}
 
   all(): ReadonlyMap<string, StoredSessionRole> {
-    this.cached ??= new Map(
+    if (!this.cached) {
+      const query = this.db.prepare('SELECT session_id AS id, role FROM session_roles')
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only `set` below writes the table.
-      (
-        this.db.prepare('SELECT session_id AS id, role FROM session_roles').all() as {
-          id: string
-          role: StoredSessionRole
-        }[]
-      ).map(({ id, role }) => [id, role])
-    )
+      const rows = query.all() as { id: string; role: StoredSessionRole }[]
+      this.cached = new Map(rows.map(({ id, role }) => [id, role]))
+    }
     return this.cached
   }
 

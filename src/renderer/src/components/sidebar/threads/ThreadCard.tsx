@@ -15,7 +15,7 @@ import {
   activityThreadStatusId,
   threadAgentStateLabel
 } from '../../activity/threads/activity-thread-presentation'
-import { useIsManagerRow } from '@/runtime/agent-orchestration/session-manager-rows'
+import { useIsManagerRow } from '../session-role/session-manager-rows'
 import { SessionManagerMark } from '../session-role/SessionManagerMark'
 import type { SidebarThread as AgentPaneThread } from './thread-history'
 import type { ThreadNesting } from './thread-nesting'

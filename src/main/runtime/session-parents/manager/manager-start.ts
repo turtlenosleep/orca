@@ -1,5 +1,5 @@
-import type { WorkerStartParams } from '../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { NO_EDITS, parseDeclaredEdits } from '../../../../shared/session-hierarchy/declared-edits'
+import type { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import { NO_EDITS, parseDeclaredEdits } from '#shared/session-hierarchy/declared-edits'
 import type { z } from 'zod'
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import type { DispatchCreator } from '../../orchestration/db/dispatch-depth'

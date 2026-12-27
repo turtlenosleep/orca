@@ -33,7 +33,7 @@ import type {
 import type { AgentPaneConversationIdentity } from '../conversation/agent-pane-conversation'
 import type { AgentStatusStateUpdate } from '../status-ownership/agent-status-runtime'
 import type { ProgramStatusFacet } from '../../../../../../shared/program-status/facet'
-import type { SessionParentsByPaneKey } from '../../../../../../shared/session-hierarchy/session-parents'
+import type { SessionParentsByPaneKey } from '#shared/session-hierarchy/session-parents'
 
 export type AgentStatusSlice = {
   agentSenderPublicationsByHost: AgentSenderPublications

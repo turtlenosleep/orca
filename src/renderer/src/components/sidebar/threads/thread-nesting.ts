@@ -1,8 +1,8 @@
 import { buildAgentRowLineageTree } from '@/lib/agent-status/presentation/agent-row-lineage-model'
 import { SUMMARY_STATE_ORDER } from '@/lib/agent-status/presentation/agent-summary-state-order'
-import type { AgentListStatus } from '../../../../../shared/agent-status/presentation/agent-list-status'
-import type { SessionParentsByPaneKey } from '../../../../../shared/session-hierarchy/session-parents'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import type { AgentListStatus } from '#shared/agent-status/presentation/agent-list-status'
+import type { SessionParentsByPaneKey } from '#shared/session-hierarchy/session-parents'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { activityThreadStatusId } from '../../activity/threads/activity-thread-presentation'
 import type { SidebarThread } from './thread-record'
 

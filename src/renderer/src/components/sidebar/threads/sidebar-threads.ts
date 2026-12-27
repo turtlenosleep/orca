@@ -11,7 +11,7 @@ import type { ActivityThreadSnapshot } from '../../activity/threads/activity-thr
 import { terminalTabFromAgentSessionTab } from '../../activity/events/activity-event-builder-context'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { aiVaultTitleOfSession } from '../../../../../shared/ai-vault/contracts/ai-vault-session-title'
-import type { SessionParentsByPaneKey } from '../../../../../shared/session-hierarchy/session-parents'
+import type { SessionParentsByPaneKey } from '#shared/session-hierarchy/session-parents'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
 import {

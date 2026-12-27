@@ -1,8 +1,8 @@
 import type {
   AgentLaunchOutcome,
   AgentLaunchResult
-} from '../../../shared/agent-launch/contracts/agent-launch-intent'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/agent-launch/contracts/agent-launch-intent'
+import { errorMessage } from '#shared/errors/error-message'
 import type { OrcaRuntimeService } from '../orca-runtime'
 import { sessionParentsOf } from './runtime-session-parents'
 

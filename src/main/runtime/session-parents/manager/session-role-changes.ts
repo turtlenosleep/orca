@@ -1,10 +1,7 @@
-import type { AgentSetRoleResult } from '../../../../shared/agent-conversations/agent-conversation-contracts'
-import { SESSION_ROLE_NOTICE_SENDER } from '../../../../shared/orchestration/mailbox/background-wake-sender'
-import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../../shared/agent-conversations/agent-conversation-contracts'
-import type {
-  SessionRole,
-  SessionRoleRow
-} from '../../../../shared/session-hierarchy/session-manager'
+import type { AgentSetRoleResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { SESSION_ROLE_NOTICE_SENDER } from '#shared/orchestration/mailbox/background-wake-sender'
+import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '#shared/agent-conversations/agent-conversation-contracts'
+import type { SessionRole, SessionRoleRow } from '#shared/session-hierarchy/session-manager'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { resolveAgentConversation } from '../../agent-conversations/agent-conversation-address'
 import { agentConversationPlaces } from '../../agent-conversations/agent-conversation-list'

@@ -1,6 +1,6 @@
 import type { AppState } from '@/store/types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { RuntimeSyncWindowGraphResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { RuntimeSyncWindowGraphResult } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 
 let appliedRevision: string | undefined
 

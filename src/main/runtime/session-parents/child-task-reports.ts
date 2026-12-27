@@ -1,16 +1,16 @@
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   agentMainAgentVerdict,
   agentTurnEndedUncleanly
-} from '../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
+} from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
 import {
   AGENT_DONE_QUIET_MS,
   hookRowAgentPhase
-} from '../../../shared/agent-status/lifecycle/agent-transitions'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
-import { ellipsizeCodeUnits } from '../../../shared/text/surrogate-safe-text-slice'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { collectLeafIds } from '../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
+} from '#shared/agent-status/lifecycle/agent-transitions'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
+import { ellipsizeCodeUnits } from '#shared/text/surrogate-safe-text-slice'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { collectLeafIds } from '#shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { resolveAgentConversation } from '../agent-conversations/agent-conversation-address'
 import { agentConversationPlaces } from '../agent-conversations/agent-conversation-list'

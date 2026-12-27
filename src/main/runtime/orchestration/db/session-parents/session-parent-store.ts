@@ -1,10 +1,10 @@
 // Which session the user nested each session under. Kept apart from Dispatches, which expire.
 import type Database from '../../../../sqlite/sync-database'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import {
   sessionAncestors,
   wouldCreateSessionParentCycle
-} from '../../../../../shared/session-hierarchy/session-parents'
+} from '#shared/session-hierarchy/session-parents'
 import type { MessageInsert } from '../messages/message-insert'
 import {
   SESSION_CHILD_TASK_SCHEMA_SQL,

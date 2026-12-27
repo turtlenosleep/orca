@@ -9,15 +9,15 @@ import {
   childSessionParentOf,
   type ChildSessionParent
 } from '@/lib/agent-session/launch/child-session/launch-child-session'
-import { isManagerRow } from '@/runtime/agent-orchestration/session-manager-rows'
+import { isManagerRow } from './session-manager-rows'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store/index'
 import { runtimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
-import { SESSION_ROLES_RUNTIME_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
-import type { AgentSetRoleResult } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
-import { errorMessage } from '../../../../../shared/errors/error-message'
-import type { SessionRole } from '../../../../../shared/session-hierarchy/session-manager'
+import { SESSION_ROLES_RUNTIME_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
+import type { AgentSetRoleResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { errorMessage } from '#shared/errors/error-message'
+import type { SessionRole } from '#shared/session-hierarchy/session-manager'
 
 type MenuKind = 'context' | 'dropdown'
 

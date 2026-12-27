@@ -3,7 +3,7 @@ import { childSessionParentOf } from '@/lib/agent-session/launch/child-session/l
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store/index'
 import { runtimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
-import type { AgentPassOnResult } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentPassOnResult } from '#shared/agent-conversations/agent-conversation-contracts'
 
 /** Null until the row's agent has reported a session; mail can't name it before that. */
 export function rowSessionId(row: DashboardAgentRow): string | null {

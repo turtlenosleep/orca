@@ -14,7 +14,7 @@ import {
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
-import { parseSessionParentsReply } from '../../../../shared/session-hierarchy/session-parents'
+import { parseSessionParentsReply } from '#shared/session-hierarchy/session-parents'
 
 type HostRead = {
   reading: boolean

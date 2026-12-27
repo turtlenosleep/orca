@@ -1,8 +1,8 @@
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
-import { sessionAncestors } from '../../../shared/session-hierarchy/session-parents'
+} from '#shared/agent-session/identity/orca-session-address'
+import { sessionAncestors } from '#shared/session-hierarchy/session-parents'
 import { structuredSessionMailReach } from '../orchestration/mailbox/routing/structured-session-mail-address'
 import { readAgentSessionRecordStore } from '../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { OrcaRuntimeService } from '../orca-runtime'

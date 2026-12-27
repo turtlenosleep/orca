@@ -1,10 +1,10 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { lineageFields } from '@/components/sidebar/workspace-card/activity/worktree-agent-rows-projection'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { lineageFields } from '../workspace-card/activity/worktree-agent-rows-projection'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
-import { rowIdentities } from './orchestration-row-identities'
-import { rowOnHost } from './remote-row-orchestration'
-import { terminalProvenance } from './terminal-provenance'
+import { rowIdentities } from '@/runtime/agent-orchestration/orchestration-row-identities'
+import { rowOnHost } from '@/runtime/agent-orchestration/remote-row-orchestration'
+import { terminalProvenance } from '@/runtime/agent-orchestration/terminal-provenance'
 
 const fields = [...lineageFields, 'sessionManagersByHost'] as const
 

@@ -1,6 +1,6 @@
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
-import type { SessionParentsByPaneKey } from '../../../../shared/session-hierarchy/session-parents'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import type { SessionParentsByPaneKey } from '#shared/session-hierarchy/session-parents'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { rowIdentities, type RowIdentities } from './orchestration-row-identities'
 import { rowOnHost, type TerminalHosts } from './remote-row-orchestration'
 import { terminalProvenance } from './terminal-provenance'

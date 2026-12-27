@@ -7,7 +7,7 @@ import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboar
 import { cn } from '@/lib/class-names'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
-import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
+import { agentRowDisplayDotState } from '#shared/agent-row-dot-state'
 import { SessionManagerMark } from '../../session-role/SessionManagerMark'
 import { useSessionName } from './use-session-name'
 import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'

@@ -59,7 +59,7 @@ import { NESTED_WORKER_DEPTH_EXCEEDED_CODE } from '../../../../shared/orchestrat
 import {
   MANAGER_CHILDREN_LIMIT_CODE,
   MANAGER_EDITS_OVERLAP_CODE
-} from '../../../../shared/session-hierarchy/session-manager'
+} from '#shared/session-hierarchy/session-manager'
 import { PROJECT_RUNTIME_REPAIR_REQUIRED_CODE } from '../../../../shared/execution-host/project-runtime-repair-message'
 import {
   WORKTREE_CREATE_COLLISION_CODE,

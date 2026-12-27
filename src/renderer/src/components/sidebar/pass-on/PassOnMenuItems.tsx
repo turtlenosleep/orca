@@ -12,7 +12,7 @@ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-c
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { runtimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
-import { SESSION_RELATIVES_RUNTIME_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { SESSION_RELATIVES_RUNTIME_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { PassOnDirection } from './pass-on-modal-data'
 
 type MenuKind = 'context' | 'dropdown'

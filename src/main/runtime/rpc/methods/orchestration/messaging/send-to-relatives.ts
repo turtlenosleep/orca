@@ -1,10 +1,10 @@
 import type { z } from 'zod'
-import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../../../../shared/agent-conversations/agent-conversation-contracts'
-import { isDispatchMutationMessageType } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
+import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '#shared/agent-conversations/agent-conversation-contracts'
+import { isDispatchMutationMessageType } from '#shared/rpc-contract/orchestration/orchestration-params'
 import {
   parseSessionRelativeAddress,
   type SessionRelativeAddress
-} from '../../../../../../shared/session-hierarchy/session-relative-address'
+} from '#shared/session-hierarchy/session-relative-address'
 import { resolveAgentConversation } from '../../../../agent-conversations/agent-conversation-address'
 import { AgentConversationRefusal } from '../../../../agent-conversations/agent-conversation-refusal'
 import type {

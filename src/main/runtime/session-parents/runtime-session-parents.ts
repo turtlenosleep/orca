@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import type { AgentLaunchOutcome } from '../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentLaunchOutcome } from '#shared/agent-launch/contracts/agent-launch-intent'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   sessionAncestors,
   type SessionParentsReply
-} from '../../../shared/session-hierarchy/session-parents'
+} from '#shared/session-hierarchy/session-parents'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import {
   createCanonicalSessionPaneResolver,
@@ -17,8 +17,8 @@ import { orchestrationDbClassLoading } from '../orchestration/db/orchestration-d
 import type { SessionParentStore } from '../orchestration/db/session-parents/session-parent-store'
 import { resolveOrchestrationParty } from '../orchestration/addressing/orchestration-party'
 import { createChatOrcaSessionIdResolver } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
-import { structuredAgentSessionIdFromTabId } from '../../../shared/agent-session/view/structured-agent-session-tab-id'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
+import { structuredAgentSessionIdFromTabId } from '#shared/agent-session/view/structured-agent-session-tab-id'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type { RuntimeKey } from '../construction/runtime-key'
 import type { RuntimeOrchestration } from '../orchestration/runtime-orchestration-contract'
 import type { TerminalRecords } from '../terminal/records/terminal-records-contract'

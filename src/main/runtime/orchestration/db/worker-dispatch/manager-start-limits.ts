@@ -1,10 +1,10 @@
 // What a manager session may start while its earlier workers still run.
-import { overlappingEdit } from '../../../../../shared/session-hierarchy/declared-edits'
+import { overlappingEdit } from '#shared/session-hierarchy/declared-edits'
 import {
   MANAGER_CHILDREN_LIMIT_CODE,
   MANAGER_EDITS_OVERLAP_CODE
-} from '../../../../../shared/session-hierarchy/session-manager'
-import { worktreeIdsEqual } from '../../../../../shared/worktree/id'
+} from '#shared/session-hierarchy/session-manager'
+import { worktreeIdsEqual } from '#shared/worktree/id'
 import { OrchestrationError } from '../../orchestration-error'
 import type { DispatchCreator } from '../dispatch-depth'
 import type { OrchestrationDb } from '../orchestration-db'

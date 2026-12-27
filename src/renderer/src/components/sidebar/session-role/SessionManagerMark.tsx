@@ -1,6 +1,6 @@
 import { Crown } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useIsManagerRow } from '@/runtime/agent-orchestration/session-manager-rows'
+import { useIsManagerRow } from './session-manager-rows'
 
 /** Marks a session the user made a manager. */
 export function SessionManagerMark({ paneKey }: { paneKey: string }): React.JSX.Element | null {

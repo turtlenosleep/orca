@@ -43,7 +43,7 @@ import type { StructuredAgentSessionStatusSink } from '../../../native-chat/agen
 import { wslMovedChatFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-drive-refresh'
 import { managerBrief } from '../../session-parents/manager/manager-brief'
 import { withManagerBrief } from '../../session-parents/manager/manager-turn-context'
-import { resolveManagerMaxRunningChildren } from '../../../../shared/session-hierarchy/session-manager'
+import { resolveManagerMaxRunningChildren } from '#shared/session-hierarchy/session-manager'
 import { workspaceRecordGone } from '../../workspaces/catalog/workspace-record-gone'
 
 type StructuredHostDeps = Exclude<
